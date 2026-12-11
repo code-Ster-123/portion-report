@@ -165,6 +165,7 @@ class ClassIn(BaseModel):
     material_type: str = ""
     material_value: str = ""
     topics: List[str] = Field(min_length=1)
+    chapters: List[str] = []
 
     @field_validator("topics")
     @classmethod
@@ -202,7 +203,7 @@ def entry_out(e: Entry) -> dict:
     return {"id": e.id, "faculty_id": e.faculty_id, "day": e.day.isoformat(), "time_slot": e.time_slot,
             "batch": e.batch, "subject": e.subject, "module_name": e.module_name,
             "material_type": e.material_type, "material_value": e.material_value,
-            "topics": [{"chapter": t.chapter, "topic": t.topic} for t in e.topics]}
+            "topics": [{"id": t.id, "chapter": t.chapter, "topic": t.topic} for t in e.topics]}
 
 
 def chapter_labels(s: Session, faculty_id: int) -> dict:
@@ -270,7 +271,8 @@ def build_report(s: Session, faculty_id: int, month: str) -> dict:
             g["material_type"], g["material_value"] = e.material_type, e.material_value
         for t in e.topics:
             g["rows"].append({"chapter": labels.get(t.id, t.chapter), "topic": t.topic, "hours": tidy_slot(e.time_slot),
-                              "date": e.day.isoformat(), "entry_id": e.id})
+                              "date": e.day.isoformat(), "entry_id": e.id,
+                              "topic_id": t.id, "own_chapter": t.chapter, "time_slot": e.time_slot})
     fac = s.get(Faculty, faculty_id)
     return {"faculty": fac.name if fac else "", "month": month, "groups": groups,
             "total_classes": len(entries), "total_topics": sum(len(g["rows"]) for g in groups)}
@@ -354,7 +356,8 @@ def save_day(body: DayIn):
             e = Entry(faculty_id=body.faculty_id, day=body.day, time_slot=c.time_slot.strip(),
                       batch=c.batch.strip(), subject=c.subject.strip(), module_name=c.module_name.strip(),
                       material_type=mtype, material_value=mval)
-            e.topics = [Topic(position=i, chapter="", topic=t) for i, t in enumerate(c.topics)]
+            e.topics = [Topic(position=i, chapter=(c.chapters[i].strip() if i < len(c.chapters) else ""), topic=t)
+                        for i, t in enumerate(c.topics)]
             s.add(e)
             s.flush()
             created.append(e)
@@ -399,6 +402,129 @@ def delete_entry(entry_id: int):
             raise HTTPException(404, "Entry not found")
         s.delete(e)
         s.commit()
+
+
+# ---------------------------------------------------------------- fine-grained edits (report page)
+class TopicPatch(BaseModel):
+    topic: Optional[str] = None
+    chapter: Optional[str] = None
+    day: Optional[date] = None        # these two belong to the class the topic came from
+    time_slot: Optional[str] = None
+
+
+@app.patch("/api/topics/{topic_id}")
+def patch_topic(topic_id: int, body: TopicPatch):
+    """Fix one line of the report. A changed day/time moves just this topic if its class has others."""
+    with Session(engine) as s:
+        t = s.get(Topic, topic_id)
+        if not t:
+            raise HTTPException(404, "Topic not found")
+        if body.topic is not None:
+            if not body.topic.strip():
+                raise HTTPException(422, "The topic can't be empty")
+            t.topic = body.topic.strip()
+        if body.chapter is not None:
+            t.chapter = body.chapter.strip()
+        e = t.entry
+        new_day = body.day if body.day is not None else e.day
+        new_slot = body.time_slot.strip() if body.time_slot is not None else e.time_slot
+        if (new_day, new_slot) != (e.day, e.time_slot):
+            if len(e.topics) == 1:
+                e.day, e.time_slot = new_day, new_slot
+            else:  # split this topic into its own class on the new day/time
+                n = Entry(faculty_id=e.faculty_id, day=new_day, time_slot=new_slot, batch=e.batch,
+                          subject=e.subject, module_name=e.module_name,
+                          material_type=e.material_type, material_value=e.material_value)
+                e.topics.remove(t)
+                n.topics = [Topic(position=0, chapter=t.chapter, topic=t.topic)]
+                s.add(n)
+        s.commit()
+        return {"ok": True}
+
+
+@app.delete("/api/topics/{topic_id}")
+def delete_topic(topic_id: int):
+    """Remove one line. Returns the class as it was, so the page can offer Undo."""
+    with Session(engine) as s:
+        t = s.get(Topic, topic_id)
+        if not t:
+            raise HTTPException(404, "Topic not found")
+        e = t.entry
+        before = entry_out(e)
+        if len(e.topics) == 1:
+            s.delete(e)
+        else:
+            e.topics.remove(t)
+            for i, x in enumerate(e.topics):
+                x.position = i
+        s.commit()
+        return {"before": before}
+
+
+class GroupEdit(BaseModel):
+    entry_ids: List[int] = Field(min_length=1)
+    subject: str = Field(min_length=1, max_length=200)
+    module_name: str = Field(min_length=1, max_length=200)
+    batch: str = ""
+    material_type: str = ""
+    material_value: str = ""
+
+
+@app.put("/api/groups")
+def edit_group(body: GroupEdit):
+    """Rename / fix a whole module block of the report (all its classes at once)."""
+    try:
+        mtype, mval = _clean_material(body.material_type, body.material_value)
+    except ValueError as err:
+        raise HTTPException(422, str(err))
+    with Session(engine) as s:
+        entries = s.scalars(select(Entry).where(Entry.id.in_(body.entry_ids))).all()
+        for e in entries:
+            e.subject, e.module_name, e.batch = body.subject.strip(), body.module_name.strip(), body.batch.strip()
+            e.material_type, e.material_value = mtype, mval
+        s.commit()
+        return {"updated": len(entries)}
+
+
+class IdsIn(BaseModel):
+    entry_ids: List[int] = Field(min_length=1)
+
+
+@app.post("/api/groups/delete")
+def delete_group(body: IdsIn):
+    """Remove a whole module block. Returns what was removed, for Undo."""
+    with Session(engine) as s:
+        entries = s.scalars(select(Entry).where(Entry.id.in_(body.entry_ids))
+                            .options(selectinload(Entry.topics))).all()
+        out = [entry_out(e) for e in entries]
+        for e in entries:
+            s.delete(e)
+        s.commit()
+        return {"removed": out}
+
+
+class RestoreIn(BaseModel):
+    entries: List[dict]
+
+
+@app.post("/api/entries/restore")
+def restore_entries(body: RestoreIn):
+    """Undo: put back classes exactly as they were (ids change, content and chapters don't)."""
+    with Session(engine) as s:
+        for d in body.entries:
+            e = s.get(Entry, d["id"])
+            if e:  # class still exists (a single line was removed): put the lines back
+                e.topics = [Topic(position=i, chapter=t.get("chapter", ""), topic=t["topic"])
+                            for i, t in enumerate(d["topics"])]
+                continue
+            e = Entry(faculty_id=d["faculty_id"], day=date.fromisoformat(d["day"]), time_slot=d.get("time_slot", ""),
+                      batch=d.get("batch", ""), subject=d["subject"], module_name=d["module_name"],
+                      material_type=d.get("material_type", ""), material_value=d.get("material_value", ""))
+            e.topics = [Topic(position=i, chapter=t.get("chapter", ""), topic=t["topic"])
+                        for i, t in enumerate(d["topics"])]
+            s.add(e)
+        s.commit()
+        return {"ok": True}
 
 
 @app.get("/api/report")

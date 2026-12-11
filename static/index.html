@@ -190,7 +190,31 @@ table.rt{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0
 .mcard .mf{padding:10px 16px 14px}
 @media(max-width:820px){.rep-ctrl select{flex:1 1 100%}.rep-ctrl .mon{flex:1}.rep-ctrl .mon span{flex:1;min-width:0}.rep-ctrl .sp{display:none}.rep-ctrl .pill-btn{flex:1;justify-content:center}.rt-wrap{display:none}.mcards{display:block}.sheet-h{padding:20px 18px 16px}.sheet-h h2{font-size:25px}}
 
-.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:#fff;border-radius:16px;padding:12px 14px 12px 18px;display:flex;gap:14px;align-items:center;font-size:17px;opacity:0;pointer-events:none;transition:all .2s;max-width:92vw;z-index:9}
+
+/* report editing */
+.pill-btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.edit-note{background:var(--accent-soft);color:var(--accent-ink);border-radius:14px;padding:10px 14px;margin:-4px 0 14px;font-size:16px}
+.acts-row{display:none;gap:6px;margin-top:8px;flex-wrap:wrap}
+.sheet.editing .acts-row{display:flex}
+.mini{min-height:38px;border-radius:10px;border:1.5px solid var(--line-2);background:#fff;font-size:14px;font-weight:500;padding:0 12px;cursor:pointer;color:var(--ink)}
+.mini:hover{border-color:var(--accent)}
+.mini.del{color:var(--danger)}
+.mini.del:hover{border-color:var(--danger)}
+.sheet.editing .rt td{transition:background .15s}
+.sheet.editing .rt tr:hover td:not(.grp){background:#fffaf0}
+.modal-bg{position:fixed;inset:0;background:rgba(43,37,32,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:0}
+.modal{background:var(--paper);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+@media(min-width:640px){.modal-bg{align-items:center;padding:20px}.modal{border-radius:24px}}
+.modal h2{font-family:var(--serif);font-weight:500;font-size:26px;margin:0 0 6px}
+.m-ctx{color:var(--muted);font-size:15px;margin:0 0 4px}
+.m-hint{color:var(--muted);font-size:14px;margin:6px 0 0}
+.m-acts{display:flex;gap:10px;margin-top:12px}
+.m-acts .btn{flex:1;min-height:54px;font-size:18px}
+.btn.danger{background:var(--danger);border-color:var(--danger)}
+@media(max-width:480px){.modal .row2{grid-template-columns:1fr;gap:0}}
+@media print{.acts-row,.edit-note{display:none!important}}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:#fff;border-radius:16px;padding:12px 14px 12px 18px;display:flex;gap:14px;align-items:center;font-size:17px;opacity:0;pointer-events:none;transition:all .2s;max-width:92vw;z-index:30}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{background:#fff;color:var(--ink);border:none;border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer}
 
@@ -620,8 +644,8 @@ async function renderMine(c) {
   c.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
     const e = mine.find(x => x.id == b.dataset.del);
     await api(`/api/entries/${e.id}`, {method:'DELETE'}); render();
-    toast('Entry deleted', async () => {
-      await api('/api/days', {method:'POST', body: JSON.stringify({faculty_id: me.id, day: e.day, classes: [{subject: e.subject, module_name: e.module_name, time_slot: e.time_slot, batch: e.batch, material_type: e.material_type, material_value: e.material_value, topics: e.topics.map(t => t.topic)}]})});
+    toast('Class deleted', async () => {
+      await api('/api/entries/restore', {method:'POST', body: JSON.stringify({entries: [e]})});
       render();
     });
   });
@@ -659,7 +683,7 @@ function renderEdit(c) {
 }
 
 /* ============================== report ============================== */
-let repFac = null, repMonth = monthKey(new Date());
+let repFac = null, repMonth = monthKey(new Date()), repData = null, editMode = false;
 async function showReport() {
   history.pushState({}, '', '/report');
   $('#wiz').classList.add('hidden'); $('#repView').classList.remove('hidden');
@@ -670,20 +694,27 @@ async function showReport() {
       <select id="rFac" aria-label="Teacher">${faculty.map(f => `<option value="${f.id}" ${f.id == repFac ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select>
       <div class="mon"><button id="rPrev" aria-label="Previous month">‹</button><span id="rMon"></span><button id="rNext" aria-label="Next month">›</button></div>
       <span class="sp"></span>
+      <button class="pill-btn ${editMode ? 'on' : ''}" id="rEdit" aria-pressed="${editMode}">${editMode ? '✓ Done editing' : '✎ Edit'}</button>
       <button class="pill-btn" id="rPrint">Print</button>
       <a class="pill-btn dark" id="rXls">Download Excel</a></div>
-    <div class="sheet" id="sheet"></div>`;
+    <div class="edit-note ${editMode ? '' : 'hidden'}" id="rNote">Editing is on. Use <b>Edit</b> to fix wording, or <b>Remove</b> to take out a wrong entry. You can undo a removal.</div>
+    <div class="sheet ${editMode ? 'editing' : ''}" id="sheet"></div>`;
   $('#rFac').onchange = e => { repFac = +e.target.value; loadReport(); };
   $('#rPrev').onclick = () => { repMonth = shiftMonth(repMonth, -1); loadReport(); };
   $('#rNext').onclick = () => { repMonth = shiftMonth(repMonth, 1); loadReport(); };
   $('#rPrint').onclick = () => window.print();
+  $('#rEdit').onclick = () => {
+    editMode = !editMode;
+    $('#rEdit').textContent = editMode ? '✓ Done editing' : '✎ Edit'; $('#rEdit').classList.toggle('on', editMode); $('#rEdit').setAttribute('aria-pressed', editMode);
+    $('#rNote').classList.toggle('hidden', !editMode); $('#sheet').classList.toggle('editing', editMode);
+  };
   loadReport(); window.scrollTo(0, 0);
 }
 
 async function loadReport() {
   $('#rMon').textContent = monthName(repMonth);
   $('#rXls').href = `/api/report.xlsx?faculty_id=${repFac}&month=${repMonth}`;
-  const r = await api(`/api/report?faculty_id=${repFac}&month=${repMonth}`);
+  const r = repData = await api(`/api/report?faculty_id=${repFac}&month=${repMonth}`);
   const subjects = new Set(r.groups.map(g => g.subject)).size;
   let h = `<div class="sheet-h"><div class="t"><div class="eyebrow">Monthly portion completion report</div><h2>${monthName(repMonth)}</h2>
     <div class="who">Faculty name: <b style="color:var(--ink)">${esc(r.faculty)}</b></div></div>
@@ -694,6 +725,8 @@ async function loadReport() {
   const mat = g => !g.material_value ? '<span class="hrs">—</span>' : g.material_type === 'link'
     ? `<a class="mat" href="${esc(g.material_value)}" target="_blank" rel="noopener">📄 Open study material</a>`
     : `<span class="mat txt">📘 ${esc(g.material_value)}</span>`;
+  const rowActs = (gi, ri) => `<div class="acts-row"><button class="mini" data-redit="${gi}:${ri}">✎ Edit</button><button class="mini del" data-rdel="${gi}:${ri}">Remove</button></div>`;
+  const grpActs = gi => `<div class="acts-row"><button class="mini" data-gedit="${gi}">✎ Edit block</button><button class="mini del" data-gdel="${gi}">Remove block</button></div>`;
   // desktop table
   let t = `<div class="rt-wrap" style="overflow-x:auto"><table class="rt"><thead><tr><th style="width:52px">S.No</th><th style="width:14%">Subject</th><th style="width:14%">Module name</th><th style="width:106px">Module</th><th style="width:auto">Topic</th><th style="width:118px">Hours</th><th style="width:112px">Date</th><th style="width:15%">Study material</th></tr></thead><tbody>`;
   r.groups.forEach((g, i) => {
@@ -701,9 +734,9 @@ async function loadReport() {
     g.rows.forEach((row, j) => {
       t += `<tr class="${cls} ${j === 0 ? 'first' : ''}">`;
       if (j === 0) t += `<td class="grp" rowspan="${n}"><span class="num">${i+1}</span></td>
-        <td class="grp" rowspan="${n}"><div class="subj"><span class="dot" style="background:${colorFor(g.subject)}"></span>${esc(g.subject)}</div>${g.batch ? `<span class="batch">Batch ${esc(g.batch)}</span>` : ''}</td>
+        <td class="grp" rowspan="${n}"><div class="subj"><span class="dot" style="background:${colorFor(g.subject)}"></span>${esc(g.subject)}</div>${g.batch ? `<span class="batch">Batch ${esc(g.batch)}</span>` : ''}${grpActs(i)}</td>
         <td class="grp" rowspan="${n}"><div class="modn">${esc(g.module_name)}</div></td>`;
-      t += `<td class="chap">${esc(row.chapter)}</td><td>${esc(row.topic)}</td><td class="hrs">${esc(row.hours)}</td><td><span class="date">${ddmmyyyy(row.date)}</span></td>`;
+      t += `<td class="chap">${esc(row.chapter)}</td><td>${esc(row.topic)}${rowActs(i, j)}</td><td class="hrs">${esc(row.hours)}</td><td><span class="date">${ddmmyyyy(row.date)}</span></td>`;
       if (j === 0) t += `<td class="grp" rowspan="${n}">${mat(g)}</td>`;
       t += '</tr>';
     });
@@ -712,13 +745,88 @@ async function loadReport() {
   // phone cards
   let m = '<div class="mcards">';
   r.groups.forEach((g, i) => {
-    m += `<div class="mcard"><div class="mh"><div class="subj" style="font-size:16px"><span class="num" style="width:26px;height:26px;font-size:13px">${i+1}</span><span class="dot" style="background:${colorFor(g.subject)}"></span>${esc(g.subject)}</div><div class="modn">${esc(g.module_name)}</div>${g.batch ? `<span class="batch">Batch ${esc(g.batch)}</span>` : ''}</div>`;
-    g.rows.forEach(row => { m += `<div class="tp"><span class="chap">${esc(row.chapter.replace(/^Chapter\s*/i, ''))}</span><span>${esc(row.topic)}</span><span></span><span><span class="date">${shortD(row.date)}</span> <span class="hrs">${esc(row.hours)}</span></span></div>`; });
+    m += `<div class="mcard"><div class="mh"><div class="subj" style="font-size:16px"><span class="num" style="width:26px;height:26px;font-size:13px">${i+1}</span><span class="dot" style="background:${colorFor(g.subject)}"></span>${esc(g.subject)}</div><div class="modn">${esc(g.module_name)}</div>${g.batch ? `<span class="batch">Batch ${esc(g.batch)}</span>` : ''}${grpActs(i)}</div>`;
+    g.rows.forEach((row, j) => { m += `<div class="tp"><span class="chap">${esc(row.chapter.replace(/^Chapter\s*/i, ''))}</span><span>${esc(row.topic)}</span><span></span><span><span class="date">${shortD(row.date)}</span> <span class="hrs">${esc(row.hours)}</span>${rowActs(i, j)}</span></div>`; });
     m += `<div class="mf">${mat(g)}</div></div>`;
   });
   m += '</div>';
   $('#sheet').innerHTML = h + t + m;
+  wireReportEdits();
 }
+
+/* ---------- editing from the report ---------- */
+function modal(title, bodyHtml, saveLabel, onSave, danger) {
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><h2 id="mTitle">${title}</h2>${bodyHtml}
+    <div class="err" id="mErr"></div><div class="m-acts"><button class="btn" id="mCancel">Cancel</button><button class="btn primary ${danger ? 'danger' : ''}" id="mSave">${saveLabel}</button></div></div>`;
+  document.body.appendChild(bg); document.body.style.overflow = 'hidden';
+  const close = () => { bg.remove(); document.body.style.overflow = ''; };
+  bg.onclick = e => { if (e.target === bg) close(); };
+  bg.querySelector('#mCancel').onclick = close;
+  bg.querySelectorAll('input,textarea').forEach(i => i.addEventListener('input', () => bg.querySelector('#mErr').textContent = ''));
+  bg.querySelector('#mSave').onclick = async () => {
+    const b = bg.querySelector('#mSave'); b.disabled = true;
+    try { await onSave(bg); close(); } catch (e) { bg.querySelector('#mErr').textContent = e.message; b.disabled = false; }
+  };
+  setTimeout(() => bg.querySelector('input,textarea')?.focus(), 50);
+  return bg;
+}
+
+function wireReportEdits() {
+  const S = $('#sheet');
+  S.querySelectorAll('[data-redit]').forEach(b => b.onclick = () => {
+    const [gi, ri] = b.dataset.redit.split(':').map(Number), g = repData.groups[gi], row = g.rows[ri];
+    const siblings = g.rows.filter(x => x.entry_id === row.entry_id).length;
+    modal('Edit this line', `
+      <p class="m-ctx"><span class="dot" style="display:inline-block;background:${colorFor(g.subject)};margin-right:6px"></span>${esc(g.subject)} › ${esc(g.module_name)}</p>
+      <div class="field"><label for="mTopic">Topic</label><textarea class="inp" id="mTopic" style="min-height:96px">${esc(row.topic)}</textarea></div>
+      <div class="field"><label for="mChap">Chapter number</label><input class="inp" id="mChap" value="${esc(row.own_chapter)}" placeholder="${esc(row.chapter)} (automatic)">
+        <p class="m-hint">Leave it empty to number it automatically.</p></div>
+      <div class="row2"><div class="field"><label for="mDay">Date</label><input type="date" class="inp" id="mDay" value="${row.date}"></div>
+        <div class="field"><label for="mSlot">Time</label><input class="inp" id="mSlot" value="${esc(row.time_slot)}"></div></div>
+      ${siblings > 1 ? `<p class="m-hint">Changing the date or time moves only this line.</p>` : ''}`,
+      'Save changes', async bg => {
+        const topic = bg.querySelector('#mTopic').value.trim();
+        if (!topic) throw new Error('The topic can’t be empty.');
+        await api(`/api/topics/${row.topic_id}`, {method:'PATCH', body: JSON.stringify({topic, chapter: bg.querySelector('#mChap').value, day: bg.querySelector('#mDay').value || row.date, time_slot: bg.querySelector('#mSlot').value})});
+        toast('Line updated'); refreshAfterEdit();
+      });
+  });
+  S.querySelectorAll('[data-rdel]').forEach(b => b.onclick = async () => {
+    const [gi, ri] = b.dataset.rdel.split(':').map(Number), row = repData.groups[gi].rows[ri];
+    const res = await api(`/api/topics/${row.topic_id}`, {method:'DELETE'});
+    refreshAfterEdit();
+    toast(`Removed “${row.topic.length > 28 ? row.topic.slice(0, 28) + '…' : row.topic}”`, async () => {
+      await api('/api/entries/restore', {method:'POST', body: JSON.stringify({entries: [res.before]})}); toast('Put back'); refreshAfterEdit();
+    });
+  });
+  S.querySelectorAll('[data-gedit]').forEach(b => b.onclick = () => {
+    const g = repData.groups[+b.dataset.gedit];
+    modal('Edit this block', `
+      <p class="m-hint" style="margin-top:0">Changes apply to all ${g.rows.length} line${g.rows.length === 1 ? '' : 's'} of this module in ${monthName(repMonth)}.</p>
+      <div class="field"><label for="mSubj">Subject</label><input class="inp" id="mSubj" value="${esc(g.subject)}"></div>
+      <div class="field"><label for="mMod">Module name</label><input class="inp" id="mMod" value="${esc(g.module_name)}"></div>
+      <div class="field"><label for="mBatch">Batch</label><input class="inp" id="mBatch" value="${esc(g.batch)}"></div>
+      <div class="field"><label for="mMat">Study material (paste a link, or type a book name)</label><input class="inp" id="mMat" value="${esc(g.material_value)}" placeholder="Leave empty for none"></div>`,
+      'Save changes', async bg => {
+        const v = id => bg.querySelector(id).value.trim(), mv = v('#mMat');
+        if (!v('#mSubj') || !v('#mMod')) throw new Error('Subject and module name can’t be empty.');
+        await api('/api/groups', {method:'PUT', body: JSON.stringify({entry_ids: g.entry_ids, subject: v('#mSubj'), module_name: v('#mMod'), batch: v('#mBatch'), material_type: /^https?:\/\//i.test(mv) ? 'link' : (mv ? 'text' : ''), material_value: mv})});
+        toast('Block updated'); refreshAfterEdit();
+      });
+  });
+  S.querySelectorAll('[data-gdel]').forEach(b => b.onclick = () => {
+    const g = repData.groups[+b.dataset.gdel];
+    modal('Remove this block?', `<p class="m-ctx"><span class="dot" style="display:inline-block;background:${colorFor(g.subject)};margin-right:6px"></span>${esc(g.subject)} › ${esc(g.module_name)}</p>
+      <p class="m-hint">This removes all ${g.rows.length} line${g.rows.length === 1 ? '' : 's'} of this module from ${monthName(repMonth)}. You can undo it straight after.</p>`,
+      'Remove block', async () => {
+        const res = await api('/api/groups/delete', {method:'POST', body: JSON.stringify({entry_ids: g.entry_ids})});
+        refreshAfterEdit();
+        toast('Block removed', async () => { await api('/api/entries/restore', {method:'POST', body: JSON.stringify({entries: res.removed})}); toast('Put back'); refreshAfterEdit(); });
+      }, true);
+  });
+}
+async function refreshAfterEdit() { await loadReport(); if (me) loadSug(); }
 
 $('#topReport').onclick = showReport;
 $('#topHome').onclick = () => go('home');
