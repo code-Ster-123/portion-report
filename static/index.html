@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monthly Portion Completion Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1f1e1b;--muted:#6b6a65;--line:#d9d6cc;--head:#eeeae0;--accent:#2f5d8a;--accent-bg:#e7eff7;--danger:#b33a3a;--radius:10px}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:20px;font-weight:600;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 20px}
+.bar{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+input,select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:100%}
+input:focus,select:focus{outline:2px solid var(--accent-bg);border-color:var(--accent)}
+button{font:inherit;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;color:var(--ink)}
+button:hover{background:#f1efe8}
+.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.primary:hover{background:#3a3934}
+.ghost{border:none;background:none;padding:4px 6px}
+.spacer{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.ch{display:grid;grid-template-columns:120px minmax(0,1fr) 170px 150px 36px;gap:8px;margin-bottom:8px;align-items:center}
+.ch.head{font-size:12px;color:var(--muted);margin-bottom:4px}
+.err{color:var(--danger);font-size:13px;min-height:18px;margin-top:8px}
+.report{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.rtitle{text-align:center;font-weight:600;font-size:16px;letter-spacing:.02em;padding:14px;background:var(--head);border-bottom:1px solid var(--line);text-transform:uppercase}
+.rfac{padding:10px 14px;border-bottom:1px solid var(--line);font-weight:500}
+.rfac span{color:var(--muted);font-weight:400}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:900px}
+th{background:var(--head);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em;text-align:left;padding:10px;border:1px solid var(--line)}
+td{padding:9px 10px;border:1px solid var(--line);vertical-align:middle}
+td.c{text-align:center}
+tbody tr.mstart td{border-top:2px solid #c9c4b6}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;border-radius:999px;background:var(--accent-bg);color:var(--accent);text-decoration:none;max-width:220px}
+.chip.t{background:#f1efe8;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:40px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.hidden{display:none}
+@media (max-width:720px){.ch{grid-template-columns:1fr 1fr}.ch.head{display:none}}
+@media print{.noprint{display:none!important}body{background:#fff}.wrap{padding:0;max-width:none}.report{border:none}table{min-width:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="noprint">
+    <h1>Monthly portion completion report</h1>
+    <p class="sub">Pick your name and month, add the modules you covered, and the report table builds itself.</p>
+    <div class="bar">
+      <div style="min-width:220px"><label for="fac">Faculty</label><select id="fac"></select></div>
+      <div><label for="mon">Month</label><input type="month" id="mon"></div>
+      <button id="addFacBtn">Add faculty</button>
+      <div class="spacer"></div>
+      <button id="printBtn">Print</button>
+      <button id="newBtn" class="primary">+ Add module</button>
+    </div>
+
+    <div id="formCard" class="card hidden">
+      <div style="font-weight:600;font-size:15px;margin-bottom:12px" id="formTitle">New module</div>
+      <div class="grid">
+        <div><label for="batch">Batch</label><input id="batch" placeholder="2026-27"></div>
+        <div><label for="subject">Subject</label><input id="subject" placeholder="Hospital Administration"></div>
+        <div><label for="mname">Module name</label><input id="mname" placeholder="Introduction and Overview"></div>
+        <div><label for="mtype">Study material</label><select id="mtype"><option value="link">Link to PDF</option><option value="text">Book / text</option></select></div>
+      </div>
+      <div style="margin-top:12px"><label for="mval" id="mvalLbl">Material link</label><input id="mval"></div>
+      <div style="margin-top:16px;font-weight:500;margin-bottom:8px">Chapters</div>
+      <div class="ch head"><span>Module / chapter</span><span>Topic</span><span>Hours</span><span>Date</span><span></span></div>
+      <div id="chs"></div>
+      <button id="addCh">+ Add chapter</button>
+      <div id="err" class="err"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end"><button id="cancel">Cancel</button><button id="save" class="primary">Save module</button></div>
+    </div>
+  </div>
+
+  <div class="report">
+    <div class="rtitle" id="rtitle"></div>
+    <div class="rfac" id="rfac"></div>
+    <div class="tw"><table>
+      <colgroup><col style="width:50px"><col style="width:75px"><col style="width:120px"><col style="width:120px"><col style="width:95px"><col style="width:240px"><col style="width:140px"><col style="width:100px"><col style="width:170px"><col class="noprint" style="width:60px"></colgroup>
+      <thead><tr><th>S.No</th><th>Batch</th><th>Subject</th><th>Module name</th><th>Module</th><th>Topic</th><th>Hours</th><th>Date</th><th>Study material (link)</th><th class="noprint"></th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const DEF_HOURS = '9:00-12:00 (3 hrs)';
+let faculty = [], modules = [], editing = null;
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = d => { if (!d) return ''; const [y,m,dd] = d.split('-'); return `${dd}-${m}-${y}`; };
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); setTimeout(()=>t.classList.remove('on'),1800); }
+
+async function api(path, opts={}) {
+  const r = await fetch(path, {headers:{'Content-Type':'application/json'}, ...opts});
+  if (r.status === 204) return null;
+  const data = await r.json().catch(()=>null);
+  if (!r.ok) {
+    let msg = 'Something went wrong. Try again.';
+    if (data && data.detail) msg = Array.isArray(data.detail) ? data.detail.map(d=>d.msg.replace(/^Value error, /,'')).join('; ') : data.detail;
+    throw new Error(msg);
+  }
+  return data;
+}
+
+function saveSel(){ try{ localStorage.setItem('pcr-sel', JSON.stringify({f:$('fac').value, m:$('mon').value})); }catch(e){} }
+function loadSel(){ try{ return JSON.parse(localStorage.getItem('pcr-sel')||'{}'); }catch(e){ return {}; } }
+
+async function loadFaculty(selectId){
+  faculty = await api('/api/faculty');
+  $('fac').innerHTML = faculty.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join('');
+  if (selectId) $('fac').value = selectId;
+}
+
+async function refresh(){
+  saveSel();
+  const fid = $('fac').value, mon = $('mon').value;
+  if (!fid || !mon) return;
+  modules = await api(`/api/modules?faculty_id=${fid}&month=${mon}`);
+  render();
+}
+
+function render(){
+  const [y,m] = $('mon').value.split('-');
+  const monthName = new Date(+y, +m-1).toLocaleString('en',{month:'long'});
+  $('rtitle').textContent = `Monthly portion completion report - ${monthName} ${y}`;
+  const fname = (faculty.find(f=>String(f.id)===$('fac').value)||{}).name || '';
+  $('rfac').innerHTML = `<span>Faculty name :-</span> ${esc(fname)}`;
+  if (!modules.length) { $('tb').innerHTML = `<tr><td colspan="10" class="empty">No modules for ${esc(monthName)} yet. Use “Add module” to start.</td></tr>`; return; }
+  let h = '';
+  modules.forEach((md, i) => {
+    const n = md.chapters.length;
+    md.chapters.forEach((c, j) => {
+      h += `<tr class="${j===0?'mstart':''}">`;
+      if (j===0) h += `<td rowspan="${n}" class="c">${i+1}</td><td rowspan="${n}">${esc(md.batch)}</td><td rowspan="${n}">${esc(md.subject)}</td><td rowspan="${n}">${esc(md.module_name)}</td>`;
+      h += `<td>${esc(c.chapter)}</td><td>${esc(c.topic)}</td><td>${esc(c.hours)}</td><td style="white-space:nowrap">${fmtDate(c.date)}</td>`;
+      if (j===0) {
+        let mat = '';
+        if (md.material_value) mat = md.material_type==='link'
+          ? `<a class="chip" href="${esc(md.material_value)}" target="_blank" rel="noopener">📄 Open material</a>`
+          : `<span class="chip t">📘 ${esc(md.material_value)}</span>`;
+        h += `<td rowspan="${n}">${mat}</td><td rowspan="${n}" class="c noprint"><button class="ghost" title="Edit" onclick="edit(${md.id})">✏️</button><button class="ghost" title="Delete" onclick="del(${md.id})">🗑️</button></td>`;
+      }
+      h += '</tr>';
+    });
+  });
+  $('tb').innerHTML = h;
+}
+
+function chRow(c={chapter:'',topic:'',hours:DEF_HOURS,date:''}){
+  const d = document.createElement('div'); d.className = 'ch';
+  d.innerHTML = `<input placeholder="Chapter 1"><input placeholder="Topic covered"><input><input type="date"><button class="ghost" title="Remove chapter">✕</button>`;
+  const ins = d.querySelectorAll('input');
+  ins[0].value=c.chapter; ins[1].value=c.topic; ins[2].value=c.hours; ins[3].value=c.date;
+  if (!c.date) { const last=[...$('chs').querySelectorAll('input[type=date]')].pop(); if (last) ins[3].value=last.value; }
+  d.querySelector('button').onclick = () => d.remove();
+  $('chs').appendChild(d);
+}
+function setMType(){ const l=$('mtype').value==='link'; $('mvalLbl').textContent = l?'Material link (PDF / Drive URL)':'Book or material name'; $('mval').placeholder = l?'https://drive.google.com/...':'Basics of Hospital Administration, 2nd ed.'; }
+
+function openForm(md){
+  editing = md ? md.id : null;
+  $('formTitle').textContent = md ? 'Edit module' : 'New module';
+  $('batch').value = md ? md.batch : (modules.at(-1)?.batch || '2026-27');
+  $('subject').value = md ? md.subject : '';
+  $('mname').value = md ? md.module_name : '';
+  $('mtype').value = md ? md.material_type : 'link';
+  $('mval').value = md ? md.material_value : '';
+  setMType();
+  $('chs').innerHTML = '';
+  (md ? md.chapters : [undefined]).forEach(c => chRow(c));
+  $('err').textContent = '';
+  $('formCard').classList.remove('hidden');
+  $('formCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+window.edit = id => openForm(modules.find(m=>m.id===id));
+window.del = async id => {
+  const md = modules.find(m=>m.id===id);
+  if (!confirm(`Delete “${md.module_name}” (${md.subject})?`)) return;
+  await api(`/api/modules/${id}`, {method:'DELETE'}); toast('Module deleted'); refresh();
+};
+
+$('save').onclick = async () => {
+  const chapters = [...$('chs').children].map(r => { const v=[...r.querySelectorAll('input')].map(i=>i.value.trim()); return {chapter:v[0], topic:v[1], hours:v[2], date:v[3]}; }).filter(c => c.chapter || c.topic || c.date);
+  const err = m => { $('err').textContent = m; };
+  if (!$('subject').value.trim() || !$('mname').value.trim()) return err('Enter a subject and module name.');
+  if (!chapters.length) return err('Add at least one chapter.');
+  if (chapters.some(c => !c.topic)) return err('Every chapter needs a topic.');
+  if (chapters.some(c => !c.date)) return err('Pick a date for every chapter.');
+  const body = {faculty_id:+$('fac').value, month:$('mon').value, batch:$('batch').value, subject:$('subject').value, module_name:$('mname').value, material_type:$('mtype').value, material_value:$('mval').value, chapters};
+  $('save').disabled = true;
+  try {
+    await api(editing ? `/api/modules/${editing}` : '/api/modules', {method: editing?'PUT':'POST', body: JSON.stringify(body)});
+    $('formCard').classList.add('hidden'); toast(editing ? 'Module updated' : 'Module saved'); refresh();
+  } catch(e) { err(e.message); } finally { $('save').disabled = false; }
+};
+$('formCard').addEventListener('input', () => $('err').textContent='');
+$('newBtn').onclick = () => openForm(null);
+$('cancel').onclick = () => $('formCard').classList.add('hidden');
+$('addCh').onclick = () => chRow();
+$('mtype').onchange = setMType;
+$('fac').onchange = refresh; $('mon').onchange = refresh;
+$('printBtn').onclick = () => window.print();
+$('addFacBtn').onclick = async () => {
+  const name = (prompt('Faculty name (for example, Ms Priya)')||'').trim();
+  if (!name) return;
+  const f = await api('/api/faculty', {method:'POST', body: JSON.stringify({name})});
+  await loadFaculty(f.id); toast('Faculty added'); refresh();
+};
+
+(async () => {
+  const sel = loadSel();
+  const now = new Date();
+  $('mon').value = sel.m || `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  await loadFaculty();
+  if (sel.f && faculty.some(f=>String(f.id)===sel.f)) $('fac').value = sel.f;
+  refresh();
+})();
+</script>
+</body>
+</html>
