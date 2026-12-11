@@ -2,230 +2,614 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Monthly Portion Completion Report</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4ebe0">
+<title>Class diary · Portion completion report</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f5f1;--card:#fff;--ink:#1f1e1b;--muted:#6b6a65;--line:#d9d6cc;--head:#eeeae0;--accent:#2f5d8a;--accent-bg:#e7eff7;--danger:#b33a3a;--radius:10px}
+:root{
+  --bg:#f4ebe0; --paper:#fffaf3; --paper-2:#fbf4ea; --ink:#2b2520; --muted:#76695c; --line:#e7d9c6; --line-2:#d9c6ad;
+  --accent:#b85c38; --accent-ink:#8f4226; --accent-soft:#f6ddcd; --sage:#4e7650; --sage-soft:#e2ecd9;
+  --danger:#a8382f; --shadow:0 1px 0 rgba(80,50,20,.04),0 8px 24px -12px rgba(80,50,20,.18);
+  --serif:"Fraunces",Georgia,"Times New Roman",serif; --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
-.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
-h1{font-size:20px;font-weight:600;margin:0 0 4px}
-.sub{color:var(--muted);margin:0 0 20px}
-.bar{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}
-label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
-input,select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:100%}
-input:focus,select:focus{outline:2px solid var(--accent-bg);border-color:var(--accent)}
-button{font:inherit;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;color:var(--ink)}
-button:hover{background:#f1efe8}
-.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
-.primary:hover{background:#3a3934}
-.ghost{border:none;background:none;padding:4px 6px}
-.spacer{flex:1}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.ch{display:grid;grid-template-columns:120px minmax(0,1fr) 170px 150px 36px;gap:8px;margin-bottom:8px;align-items:center}
-.ch.head{font-size:12px;color:var(--muted);margin-bottom:4px}
-.err{color:var(--danger);font-size:13px;min-height:18px;margin-top:8px}
-.report{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
-.rtitle{text-align:center;font-weight:600;font-size:16px;letter-spacing:.02em;padding:14px;background:var(--head);border-bottom:1px solid var(--line);text-transform:uppercase}
-.rfac{padding:10px 14px;border-bottom:1px solid var(--line);font-weight:500}
-.rfac span{color:var(--muted);font-weight:400}
-.tw{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:900px}
-th{background:var(--head);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em;text-align:left;padding:10px;border:1px solid var(--line)}
-td{padding:9px 10px;border:1px solid var(--line);vertical-align:middle}
-td.c{text-align:center}
-tbody tr.mstart td{border-top:2px solid #c9c4b6}
-.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;border-radius:999px;background:var(--accent-bg);color:var(--accent);text-decoration:none;max-width:220px}
-.chip.t{background:#f1efe8;color:var(--muted)}
-.empty{text-align:center;color:var(--muted);padding:40px}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none}
-.toast.on{opacity:1}
-.hidden{display:none}
-@media (max-width:720px){.ch{grid-template-columns:1fr 1fr}.ch.head{display:none}}
-@media print{.noprint{display:none!important}body{background:#fff}.wrap{padding:0;max-width:none}.report{border:none}table{min-width:0}}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:18px;line-height:1.5;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent-ink)}
+.hidden{display:none!important}
+
+/* ---------- top bar ---------- */
+.top{display:flex;align-items:center;gap:12px;max-width:1100px;margin:0 auto;padding:16px 20px 0}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--accent);color:#fff;display:grid;place-items:center;font-family:var(--serif);font-size:20px}
+.brand b{font-family:var(--serif);font-weight:600;font-size:19px}
+.top .sp{flex:1}
+.link-btn{background:none;border:none;padding:8px 4px;color:var(--accent-ink);font-size:16px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- walkthrough card ---------- */
+.stage{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:26px 22px 22px;box-shadow:var(--shadow);min-height:70vh;display:flex;flex-direction:column}
+@media(min-width:700px){.card{min-height:560px;padding:34px 34px 28px}}
+.progress{display:flex;gap:6px;margin:0 0 18px}
+.progress i{flex:1;height:6px;border-radius:6px;background:var(--line)}
+.progress i.on{background:var(--accent)}
+.back{align-self:flex-start;background:none;border:none;color:var(--muted);font-size:16px;padding:4px 0;margin:-6px 0 10px;cursor:pointer;display:flex;gap:6px;align-items:center}
+.tag{display:inline-flex;align-self:flex-start;gap:8px;align-items:center;background:var(--accent-soft);color:var(--accent-ink);font-size:14px;font-weight:500;border-radius:999px;padding:6px 12px;margin-bottom:12px}
+h1.q{font-family:var(--serif);font-weight:500;font-size:30px;line-height:1.2;margin:0 0 8px;letter-spacing:-.01em}
+.hint{color:var(--muted);font-size:17px;margin:0 0 20px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;text-align:left;background:#fff;border:1.5px solid var(--line-2);border-radius:16px;padding:12px 16px;font-size:18px;cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--accent)}
+.opt .mark{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line-2);display:grid;place-items:center;color:#fff;font-size:15px}
+.opt.multi .mark{border-radius:8px}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt.sel .mark{background:var(--accent);border-color:var(--accent)}
+.opt small{display:block;color:var(--muted);font-size:15px}
+.opt.add{border-style:dashed;color:var(--accent-ink);background:transparent}
+.field{margin-top:12px}
+.field label{display:block;font-size:16px;color:var(--muted);margin-bottom:6px}
+.inp{width:100%;min-height:56px;border:1.5px solid var(--line-2);border-radius:14px;background:#fff;padding:12px 14px;font-size:18px}
+.inp:focus,textarea.inp:focus{outline:3px solid var(--accent-soft);border-color:var(--accent)}
+textarea.inp{min-height:190px;line-height:1.7;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.err{color:var(--danger);font-size:16px;min-height:24px;margin-top:10px}
+.foot{margin-top:auto;padding-top:20px;display:flex;flex-direction:column;gap:10px}
+.btn{min-height:60px;border-radius:16px;border:1.5px solid var(--line-2);background:#fff;font-size:19px;font-weight:500;cursor:pointer;padding:12px 18px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-ink)}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.6}
+.greet{font-family:var(--serif);font-size:34px;line-height:1.15;margin:4px 0 10px}
+.illus{font-size:15px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 24px}
+.illus span{background:var(--paper-2);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+
+/* review */
+.rv{border:1px solid var(--line);background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.rv h3{margin:0 0 4px;font-size:18px;font-weight:600}
+.rv .meta{color:var(--muted);font-size:16px;margin-bottom:8px}
+.rv ol{margin:0;padding-left:22px}
+.rv li{margin:2px 0}
+.rv .chg{float:right;font-size:15px}
+
+/* saved */
+.done{text-align:center;margin:auto 0}
+.done .tick{width:84px;height:84px;border-radius:50%;background:var(--sage-soft);color:var(--sage);display:grid;place-items:center;margin:0 auto 16px;font-size:44px}
+
+/* my entries */
+.mhead{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.mhead .m{flex:1;text-align:center;font-family:var(--serif);font-size:22px}
+.sq{width:48px;height:48px;border-radius:14px;border:1.5px solid var(--line-2);background:#fff;font-size:20px;cursor:pointer}
+.daygrp{margin:16px 0 6px;font-weight:600;color:var(--muted);font-size:15px;text-transform:uppercase;letter-spacing:.04em}
+.ent{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.ent b{display:block}
+.ent .meta{color:var(--muted);font-size:15px;margin:2px 0 6px}
+.ent ul{margin:0;padding-left:20px;font-size:17px}
+.ent .acts{display:flex;gap:8px;margin-top:10px}
+.ent .acts button{flex:1;min-height:46px;border-radius:12px;border:1.5px solid var(--line-2);background:#fff;font-size:16px;cursor:pointer}
+.ent .acts .del{color:var(--danger)}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+.trow{display:grid;grid-template-columns:110px 1fr 44px;gap:8px;margin-bottom:8px}
+.trow .inp{min-height:50px;font-size:17px}
+.x{border:none;background:none;font-size:22px;color:var(--muted);cursor:pointer}
+
+/* ---------- report ---------- */
+.rep-wrap{max-width:1160px;margin:0 auto;padding:18px 16px 60px}
+.rep-ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.rep-ctrl select{min-height:50px;border-radius:14px;border:1.5px solid var(--line-2);background:#fff;padding:0 12px;font-size:17px;min-width:200px}
+.rep-ctrl .mon{display:flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--line-2);border-radius:14px;padding:2px}
+.rep-ctrl .mon button{border:none;background:none;width:44px;height:44px;font-size:20px;cursor:pointer;border-radius:10px}
+.rep-ctrl .mon span{min-width:150px;text-align:center;font-weight:500}
+.rep-ctrl .sp{flex:1}
+.pill-btn{min-height:50px;border-radius:14px;border:1.5px solid var(--line-2);background:#fff;padding:0 16px;font-size:16px;font-weight:500;cursor:pointer;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:8px}
+.pill-btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);overflow:hidden}
+.sheet-h{padding:26px 26px 18px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+.sheet-h .t{flex:1;min-width:240px}
+.sheet-h .eyebrow{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-ink);font-weight:600}
+.sheet-h h2{font-family:var(--serif);font-weight:500;font-size:30px;margin:4px 0 2px;line-height:1.15}
+.sheet-h .who{color:var(--muted);font-size:17px}
+.stats{display:flex;gap:10px}
+.stat{background:var(--paper-2);border:1px solid var(--line);border-radius:14px;padding:8px 14px;min-width:86px}
+.stat b{display:block;font-family:var(--serif);font-size:24px;font-weight:500;line-height:1.1}
+.stat span{font-size:13px;color:var(--muted)}
+table.rt{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:15px}
+.rt th{position:sticky;top:0;background:var(--paper-2);text-align:left;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:12px 12px;border-bottom:1px solid var(--line-2)}
+.rt td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top;background:#fff}
+.rt tr.g-odd td{background:#fffdf9}
+.rt tr.first td{border-top:10px solid var(--paper)}
+.rt tbody tr:first-child td{border-top:none}
+.rt td.grp{background:var(--paper-2)!important;border-right:1px solid var(--line)}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font-weight:600;font-size:14px}
+.subj{font-weight:600;display:flex;gap:8px;align-items:flex-start}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:7px}
+.modn{font-family:var(--serif);font-size:17px}
+.batch{display:inline-block;font-size:13px;color:var(--muted);margin-top:4px}
+.chap{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.date{display:inline-block;white-space:nowrap;background:var(--paper-2);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;font-variant-numeric:tabular-nums}
+.hrs{color:var(--muted);font-size:14px}
+.mat{display:inline-flex;gap:6px;align-items:flex-start;font-size:14px;line-height:1.35;background:var(--sage-soft);color:var(--sage);border-radius:12px;padding:6px 10px;text-decoration:none;word-break:break-word}
+.mat.txt{background:var(--paper-2);color:var(--ink);border:1px solid var(--line)}
+.r-empty{padding:60px 20px;text-align:center;color:var(--muted)}
+.r-empty h3{font-family:var(--serif);font-weight:500;color:var(--ink);font-size:24px;margin:0 0 6px}
+/* report on phones: cards */
+.mcards{display:none;padding:12px}
+.mcard{background:#fff;border:1px solid var(--line);border-radius:18px;margin-bottom:12px;overflow:hidden}
+.mcard .mh{padding:14px 16px;background:var(--paper-2);border-bottom:1px solid var(--line)}
+.mcard .mh .modn{font-size:20px;margin-top:2px}
+.mcard .tp{display:grid;grid-template-columns:62px 1fr;gap:4px 10px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.mcard .tp:last-of-type{border-bottom:none}
+.mcard .tp .date{justify-self:start}
+.mcard .mf{padding:10px 16px 14px}
+@media(max-width:820px){.rep-ctrl select{flex:1 1 100%}.rep-ctrl .mon{flex:1}.rep-ctrl .mon span{flex:1;min-width:0}.rep-ctrl .sp{display:none}.rep-ctrl .pill-btn{flex:1;justify-content:center}.rt-wrap{display:none}.mcards{display:block}.sheet-h{padding:20px 18px 16px}.sheet-h h2{font-size:25px}}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:#fff;border-radius:16px;padding:12px 14px 12px 18px;display:flex;gap:14px;align-items:center;font-size:17px;opacity:0;pointer-events:none;transition:all .2s;max-width:92vw;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{background:#fff;color:var(--ink);border:none;border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer}
+
+@media print{
+  body{background:#fff;font-size:12px}.top,.rep-ctrl,.toast{display:none!important}.rep-wrap{padding:0;max-width:none}
+  .sheet{border:none;box-shadow:none;border-radius:0}.rt-wrap{display:block!important}.mcards{display:none!important}
+  .rt td,.rt th{padding:6px 8px}.rt tr.first td{border-top:2px solid #ccc}.stats{display:none}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="noprint">
-    <h1>Monthly portion completion report</h1>
-    <p class="sub">Pick your name and month, add the modules you covered, and the report table builds itself.</p>
-    <div class="bar">
-      <div style="min-width:220px"><label for="fac">Faculty</label><select id="fac"></select></div>
-      <div><label for="mon">Month</label><input type="month" id="mon"></div>
-      <button id="addFacBtn">Add faculty</button>
-      <div class="spacer"></div>
-      <button id="printBtn">Print</button>
-      <button id="newBtn" class="primary">+ Add module</button>
-    </div>
+<header class="top">
+  <a class="brand" href="/"><span class="logo">✎</span><b>Class diary</b></a>
+  <span class="sp"></span>
+  <button class="link-btn hidden" id="topReport">Monthly report</button>
+  <button class="link-btn hidden" id="topHome">Add a class</button>
+</header>
 
-    <div id="formCard" class="card hidden">
-      <div style="font-weight:600;font-size:15px;margin-bottom:12px" id="formTitle">New module</div>
-      <div class="grid">
-        <div><label for="batch">Batch</label><input id="batch" placeholder="2026-27"></div>
-        <div><label for="subject">Subject</label><input id="subject" placeholder="Hospital Administration"></div>
-        <div><label for="mname">Module name</label><input id="mname" placeholder="Introduction and Overview"></div>
-        <div><label for="mtype">Study material</label><select id="mtype"><option value="link">Link to PDF</option><option value="text">Book / text</option></select></div>
-      </div>
-      <div style="margin-top:12px"><label for="mval" id="mvalLbl">Material link</label><input id="mval"></div>
-      <div style="margin-top:16px;font-weight:500;margin-bottom:8px">Chapters</div>
-      <div class="ch head"><span>Module / chapter</span><span>Topic</span><span>Hours</span><span>Date</span><span></span></div>
-      <div id="chs"></div>
-      <button id="addCh">+ Add chapter</button>
-      <div id="err" class="err"></div>
-      <div style="display:flex;gap:8px;justify-content:flex-end"><button id="cancel">Cancel</button><button id="save" class="primary">Save module</button></div>
-    </div>
-  </div>
-
-  <div class="report">
-    <div class="rtitle" id="rtitle"></div>
-    <div class="rfac" id="rfac"></div>
-    <div class="tw"><table>
-      <colgroup><col style="width:50px"><col style="width:75px"><col style="width:120px"><col style="width:120px"><col style="width:95px"><col style="width:240px"><col style="width:140px"><col style="width:100px"><col style="width:170px"><col class="noprint" style="width:60px"></colgroup>
-      <thead><tr><th>S.No</th><th>Batch</th><th>Subject</th><th>Module name</th><th>Module</th><th>Topic</th><th>Hours</th><th>Date</th><th>Study material (link)</th><th class="noprint"></th></tr></thead>
-      <tbody id="tb"></tbody>
-    </table></div>
-  </div>
-</div>
-<div class="toast" id="toast"></div>
+<main id="wiz" class="stage"><div class="card" id="card"></div></main>
+<main id="repView" class="rep-wrap hidden"></main>
+<div class="toast" id="toast"><span id="toastMsg"></span><button id="toastBtn" class="hidden">Undo</button></div>
 
 <script>
-const $ = id => document.getElementById(id);
-const DEF_HOURS = '9:00-12:00 (3 hrs)';
-let faculty = [], modules = [], editing = null;
-
+/* ============================== helpers ============================== */
+const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmtDate = d => { if (!d) return ''; const [y,m,dd] = d.split('-'); return `${dd}-${m}-${y}`; };
-function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); setTimeout(()=>t.classList.remove('on'),1800); }
+const pad = n => String(n).padStart(2,'0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fromIso = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const nice = (s, opt={weekday:'long', day:'numeric', month:'long'}) => fromIso(s).toLocaleDateString('en-IN', opt);
+const shortD = s => fromIso(s).toLocaleDateString('en-IN', {day:'2-digit', month:'short'});
+const ddmmyyyy = s => s.split('-').reverse().join('-');
+const monthKey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}`;
+const monthName = k => { const [y,m] = k.split('-').map(Number); return new Date(y, m-1, 1).toLocaleDateString('en-IN', {month:'long', year:'numeric'}); };
+const shiftMonth = (k, n) => { const [y,m] = k.split('-').map(Number); return monthKey(new Date(y, m-1+n, 1)); };
+const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
+const PALETTE = ['#b85c38','#4e7650','#3f6e8c','#8a5a9b','#b8892e','#9b4a5f','#3d7d78','#6b6b3a'];
+const colorFor = s => { let h = 2166136261; for (const c of s.trim().toLowerCase()) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return PALETTE[h % PALETTE.length]; };
+const DEFAULT_SLOTS = ['9:00 – 12:00 (3 hrs)', '1:00 – 4:00 (3 hrs)'];
 
-async function api(path, opts={}) {
+async function api(path, opts = {}) {
   const r = await fetch(path, {headers:{'Content-Type':'application/json'}, ...opts});
   if (r.status === 204) return null;
-  const data = await r.json().catch(()=>null);
+  const data = await r.json().catch(() => null);
   if (!r.ok) {
-    let msg = 'Something went wrong. Try again.';
-    if (data && data.detail) msg = Array.isArray(data.detail) ? data.detail.map(d=>d.msg.replace(/^Value error, /,'')).join('; ') : data.detail;
+    let msg = 'Something went wrong. Please try again.';
+    if (data?.detail) msg = Array.isArray(data.detail) ? data.detail.map(d => d.msg.replace(/^Value error, /,'')).join(' ') : data.detail;
     throw new Error(msg);
   }
   return data;
 }
+let toastTimer;
+function toast(msg, undo) {
+  $('#toastMsg').textContent = msg;
+  const b = $('#toastBtn'); b.classList.toggle('hidden', !undo); b.onclick = () => { $('#toast').classList.remove('on'); undo && undo(); };
+  $('#toast').classList.add('on'); clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('#toast').classList.remove('on'), undo ? 6000 : 2400);
+}
+function slotLabel(from, to) {
+  if (!from || !to) return '';
+  const f = t => { let [h,m] = t.split(':').map(Number); const h12 = ((h + 11) % 12) + 1; return `${h12}:${pad(m)}`; };
+  const [fh,fm] = from.split(':').map(Number), [th,tm] = to.split(':').map(Number);
+  let mins = (th*60+tm) - (fh*60+fm); if (mins <= 0) mins += 24*60;
+  const hrs = Math.round(mins/30)/2;
+  return `${f(from)} – ${f(to)} (${hrs} hr${hrs === 1 ? '' : 's'})`;
+}
 
-function saveSel(){ try{ localStorage.setItem('pcr-sel', JSON.stringify({f:$('fac').value, m:$('mon').value})); }catch(e){} }
-function loadSel(){ try{ return JSON.parse(localStorage.getItem('pcr-sel')||'{}'); }catch(e){ return {}; } }
+/* ============================== state ============================== */
+let faculty = [], me = null, sug = {subjects:[], time_slots:[], batch:''};
+let W; // walkthrough state
+let view = 'home';
+let lastSaved = null;
+let mineMonth = monthKey(new Date());
 
-async function loadFaculty(selectId){
+function newWalk() {
+  W = { day: iso(new Date()), subjects: [], classes: {}, batch: sug.batch || '2026-27', pos: 0, err: '' };
+}
+function cls(subject) {
+  if (!W.classes[subject]) {
+    const s = sug.subjects.find(x => x.subject === subject);
+    W.classes[subject] = { subject, module: s?.modules[0] || '', newModule: '', slot: s?.time_slot || sug.time_slots[0] || DEFAULT_SLOTS[0],
+      customFrom: '', customTo: '', topics: '', matMode: '', matLink: '', matText: '' };
+  }
+  return W.classes[subject];
+}
+function steps() {
+  const list = [{k:'day'}, {k:'subjects'}];
+  W.subjects.forEach((s, i) => ['module','slot','topics','material'].forEach(k => list.push({k, s, i})));
+  list.push({k:'review'});
+  return list;
+}
+
+/* ============================== boot ============================== */
+async function boot() {
   faculty = await api('/api/faculty');
-  $('fac').innerHTML = faculty.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join('');
-  if (selectId) $('fac').value = selectId;
+  const m = location.pathname.match(/^\/t\/([^/]+)/);
+  if (m) { const f = faculty.find(x => x.slug === m[1]); if (f) store.set('pcr-me', f.id); }
+  const id = store.get('pcr-me');
+  me = faculty.find(f => f.id === id) || null;
+  if (me) await loadSug();
+  if (location.pathname.startsWith('/report')) return showReport();
+  go(me ? 'home' : 'who');
+}
+async function loadSug() { sug = await api(`/api/faculty/${me.id}/suggestions`); }
+
+function go(v) {
+  view = v; $('#wiz').classList.remove('hidden'); $('#repView').classList.add('hidden');
+  $('#topReport').classList.toggle('hidden', !me); $('#topHome').classList.add('hidden');
+  if (location.pathname.startsWith('/report')) history.pushState({}, '', me ? `/t/${me.slug}` : '/');
+  render(); window.scrollTo(0, 0);
 }
 
-async function refresh(){
-  saveSel();
-  const fid = $('fac').value, mon = $('mon').value;
-  if (!fid || !mon) return;
-  modules = await api(`/api/modules?faculty_id=${fid}&month=${mon}`);
-  render();
+/* ============================== walkthrough ============================== */
+function render() {
+  const c = $('#card');
+  if (view === 'who') return renderWho(c);
+  if (view === 'home') return renderHome(c);
+  if (view === 'mine') return renderMine(c);
+  if (view === 'edit') return renderEdit(c);
+  if (view === 'saved') return renderSaved(c);
+  renderStep(c);
 }
 
-function render(){
-  const [y,m] = $('mon').value.split('-');
-  const monthName = new Date(+y, +m-1).toLocaleString('en',{month:'long'});
-  $('rtitle').textContent = `Monthly portion completion report - ${monthName} ${y}`;
-  const fname = (faculty.find(f=>String(f.id)===$('fac').value)||{}).name || '';
-  $('rfac').innerHTML = `<span>Faculty name :-</span> ${esc(fname)}`;
-  if (!modules.length) { $('tb').innerHTML = `<tr><td colspan="10" class="empty">No modules for ${esc(monthName)} yet. Use “Add module” to start.</td></tr>`; return; }
-  let h = '';
-  modules.forEach((md, i) => {
-    const n = md.chapters.length;
-    md.chapters.forEach((c, j) => {
-      h += `<tr class="${j===0?'mstart':''}">`;
-      if (j===0) h += `<td rowspan="${n}" class="c">${i+1}</td><td rowspan="${n}">${esc(md.batch)}</td><td rowspan="${n}">${esc(md.subject)}</td><td rowspan="${n}">${esc(md.module_name)}</td>`;
-      h += `<td>${esc(c.chapter)}</td><td>${esc(c.topic)}</td><td>${esc(c.hours)}</td><td style="white-space:nowrap">${fmtDate(c.date)}</td>`;
-      if (j===0) {
-        let mat = '';
-        if (md.material_value) mat = md.material_type==='link'
-          ? `<a class="chip" href="${esc(md.material_value)}" target="_blank" rel="noopener">📄 Open material</a>`
-          : `<span class="chip t">📘 ${esc(md.material_value)}</span>`;
-        h += `<td rowspan="${n}">${mat}</td><td rowspan="${n}" class="c noprint"><button class="ghost" title="Edit" onclick="edit(${md.id})">✏️</button><button class="ghost" title="Delete" onclick="del(${md.id})">🗑️</button></td>`;
-      }
-      h += '</tr>';
+function renderWho(c) {
+  c.innerHTML = `
+    <h1 class="q">Welcome! Who are you?</h1>
+    <p class="hint">Tap your name. We'll remember you on this phone.</p>
+    <div class="opts">${faculty.map(f => `<button class="opt" data-id="${f.id}"><span class="mark"></span>${esc(f.name)}</button>`).join('')}
+      <button class="opt add" id="notHere">+ My name isn't here</button></div>
+    <div id="addBox" class="hidden"><div class="field"><label for="newName">Your name, as it should appear on the report</label><input class="inp" id="newName" placeholder="Ms Priya"></div>
+      <div class="err" id="err"></div><button class="btn primary" id="addMe" style="width:100%;margin-top:6px">Add my name</button></div>`;
+  c.querySelectorAll('[data-id]').forEach(b => b.onclick = async () => { me = faculty.find(f => f.id == b.dataset.id); store.set('pcr-me', me.id); await loadSug(); go('home'); });
+  $('#notHere').onclick = () => { $('#addBox').classList.remove('hidden'); $('#newName').focus(); };
+  $('#addMe').onclick = async () => {
+    const name = $('#newName').value.trim(); if (!name) { $('#err').textContent = 'Please type your name first.'; return; }
+    me = await api('/api/faculty', {method:'POST', body: JSON.stringify({name})}); faculty = await api('/api/faculty');
+    store.set('pcr-me', me.id); await loadSug(); go('home');
+  };
+}
+
+function renderHome(c) {
+  const h = new Date().getHours(), hello = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  c.innerHTML = `
+    <p class="hint" style="margin:0">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</p>
+    <h1 class="greet">${hello},<br>${esc(me.name)}</h1>
+    <p class="hint">Let's note down the classes you took. It takes about a minute, and your monthly report is arranged for you.</p>
+    <div class="illus"><span>1 · Pick the day</span><span>2 · Pick the subjects</span><span>3 · Write the topics</span></div>
+    <div class="foot">
+      <button class="btn primary" id="start">Add a day's classes</button>
+      <button class="btn" id="mine">See what I've entered</button>
+      <button class="btn ghost" id="goRep">See my monthly report</button>
+      <button class="link-btn" id="switch" style="align-self:center">Not ${esc(me.name)}? Change</button>
+    </div>`;
+  $('#start').onclick = () => { newWalk(); go('step'); };
+  $('#mine').onclick = () => go('mine');
+  $('#goRep').onclick = showReport;
+  $('#switch').onclick = () => { store.set('pcr-me', null); me = null; go('who'); };
+}
+
+function header(st, all) {
+  const i = W.pos, total = all.length;
+  let h = `<div class="progress" aria-label="Step ${i+1} of ${total}">${all.map((_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('')}</div>
+    <button class="back" id="back">← Back</button>`;
+  if (st.s) h += `<span class="tag"><span class="dot" style="background:${colorFor(st.s)};margin:0"></span>${W.subjects.length > 1 ? `Subject ${st.i+1} of ${W.subjects.length} · ` : ''}${esc(st.s)}</span>`;
+  return h;
+}
+
+function optList(items, selected, attr = 'v', multi = false) {
+  return items.map(it => {
+    const v = typeof it === 'string' ? it : it.v, label = typeof it === 'string' ? it : it.label, sub = typeof it === 'string' ? '' : it.sub;
+    const on = multi ? selected.includes(v) : selected === v;
+    return `<button class="opt ${multi ? 'multi' : ''} ${on ? 'sel' : ''}" data-${attr}="${esc(v)}"><span class="mark">${on ? '✓' : ''}</span><span>${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ''}</span></button>`;
+  }).join('');
+}
+
+function renderStep(c) {
+  const all = steps(); if (W.pos >= all.length) W.pos = all.length - 1;
+  const st = all[W.pos]; let body = '', next = 'Next';
+  const today = new Date(), y1 = new Date(Date.now() - 864e5), y2 = new Date(Date.now() - 2*864e5);
+
+  if (st.k === 'day') {
+    const quick = [{v: iso(today), label: 'Today', sub: nice(iso(today))}, {v: iso(y1), label: 'Yesterday', sub: nice(iso(y1))}, {v: iso(y2), label: nice(iso(y2), {weekday:'long'}), sub: nice(iso(y2))}];
+    const other = !quick.some(q => q.v === W.day);
+    body = `<h1 class="q">Which day do you want to fill?</h1><p class="hint">Choose the day you took the class.</p>
+      <div class="opts">${optList(quick, W.day)}
+        <button class="opt ${other ? 'sel' : ''}" id="otherDay"><span class="mark">${other ? '✓' : ''}</span><span>Another day${other ? `<small>${nice(W.day)}</small>` : ''}</span></button></div>
+      <div class="field ${other ? '' : 'hidden'}" id="dayBox"><label for="dayPick">Pick the date</label><input type="date" class="inp" id="dayPick" value="${W.day}" max="${iso(today)}"></div>`;
+  }
+  if (st.k === 'subjects') {
+    const known = sug.subjects.map(s => s.subject);
+    const extra = W.subjects.filter(s => !known.includes(s));
+    body = `<h1 class="q">What did you teach on ${nice(W.day, {weekday:'long'})}?</h1><p class="hint">Tap every subject you taught that day. You can pick more than one.</p>
+      <div class="opts">${optList([...known, ...extra], W.subjects, 'v', true)}
+        <button class="opt add" id="addSubj">+ Add another subject</button></div>
+      <div class="hidden" id="subjBox"><div class="field"><label for="newSubj">Subject name</label><input class="inp" id="newSubj" placeholder="Hospital Administration"></div>
+        <button class="btn" id="subjOk" style="width:100%;margin-top:8px">Add this subject</button></div>`;
+  }
+  if (st.k === 'module') {
+    const k = cls(st.s), mods = sug.subjects.find(x => x.subject === st.s)?.modules || [];
+    const isNew = k.module === '__new' || (!mods.length);
+    if (!mods.length && k.module !== '__new') k.module = '__new';
+    body = `<h1 class="q">Which module was it?</h1><p class="hint">${mods.length ? 'The one you taught most recently is on top.' : 'This is a new subject, so type the module name.'}</p>
+      <div class="opts">${optList(mods, k.module)}${mods.length ? `<button class="opt add ${k.module === '__new' ? 'sel' : ''}" data-v="__new"><span class="mark">${k.module === '__new' ? '✓' : ''}</span>+ A new module</button>` : ''}</div>
+      <div class="field ${isNew ? '' : 'hidden'}"><label for="newMod">Module name</label><input class="inp" id="newMod" value="${esc(k.newModule)}" placeholder="Telemedicine and AI in Healthcare"></div>`;
+  }
+  if (st.k === 'slot') {
+    const norm = x => x.replace(/[\s–-]/g, ''), seen = new Set();
+    const k = cls(st.s), slots = [...sug.time_slots, ...DEFAULT_SLOTS].filter(x => { const n = norm(x); if (seen.has(n)) return false; seen.add(n); return true; }).slice(0, 4);
+    const custom = k.slot === '__custom';
+    body = `<h1 class="q">What time was the class?</h1><p class="hint">${esc(st.s)} on ${nice(W.day, {weekday:'long'})}</p>
+      <div class="opts">${optList(slots, k.slot)}<button class="opt ${custom ? 'sel' : ''}" data-v="__custom"><span class="mark">${custom ? '✓' : ''}</span>A different time</button></div>
+      <div class="row2 ${custom ? '' : 'hidden'}" style="margin-top:12px"><div class="field" style="margin:0"><label for="tf">From</label><input type="time" class="inp" id="tf" value="${k.customFrom || '10:00'}"></div>
+        <div class="field" style="margin:0"><label for="tt">To</label><input type="time" class="inp" id="tt" value="${k.customTo || '11:00'}"></div></div>`;
+  }
+  if (st.k === 'topics') {
+    const k = cls(st.s);
+    body = `<h1 class="q">What topics did you cover?</h1><p class="hint">Write one topic on each line. Tip: tap the 🎤 on your keyboard to speak instead of typing.</p>
+      <textarea class="inp" id="topics" placeholder="Types of Telemedicine&#10;Remote Patient Monitoring">${esc(k.topics)}</textarea>
+      <p class="hint" style="font-size:15px;margin:10px 0 0">Chapter numbers are added for you.</p>`;
+  }
+  if (st.k === 'material') {
+    const k = cls(st.s), mod = k.module === '__new' ? k.newModule : k.module;
+    const prev = sug.subjects.find(x => x.subject === st.s)?.material?.[mod];
+    if (!k.matMode) k.matMode = prev ? 'same' : 'none';
+    const items = [];
+    if (prev) items.push({v:'same', label:'Same as last time', sub: prev.value});
+    items.push({v:'link', label:'Paste a link to a PDF'}, {v:'text', label:'Type the book or material name'}, {v:'none', label: prev ? 'Leave it out this time' : 'No study material'});
+    body = `<h1 class="q">Which study material did you use?</h1><p class="hint">For “${esc(mod)}”. This is optional.</p>
+      <div class="opts">${optList(items, k.matMode)}</div>
+      <div class="field ${k.matMode === 'link' ? '' : 'hidden'}"><label for="matLink">Link (Google Drive or PDF)</label><input class="inp" id="matLink" inputmode="url" value="${esc(k.matLink)}" placeholder="https://drive.google.com/…"></div>
+      <div class="field ${k.matMode === 'text' ? '' : 'hidden'}"><label for="matText">Book or material name</label><input class="inp" id="matText" value="${esc(k.matText)}" placeholder="Basics of Hospital Administration"></div>`;
+    if (st.i === W.subjects.length - 1) next = 'Check and save';
+  }
+  if (st.k === 'review') {
+    next = 'Save';
+    body = `<h1 class="q">Please check before saving</h1><p class="hint">${nice(W.day)}</p>
+      ${W.subjects.map((s, i) => { const k = cls(s), mod = k.module === '__new' ? k.newModule : k.module, mat = matOf(s);
+        const t = k.topics.split('\n').map(x => x.trim()).filter(Boolean);
+        return `<div class="rv"><button class="link-btn chg" data-jump="${i}">Change</button><h3><span class="dot" style="display:inline-block;background:${colorFor(s)};margin:0 8px 1px 0"></span>${esc(s)}</h3>
+          <div class="meta">${esc(mod)} · ${esc(slotOf(k))}</div><ol>${t.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+          ${mat.value ? `<div class="meta" style="margin:8px 0 0;word-break:break-word">${mat.type === 'link' ? '📄 Study material link added' : '📘 ' + esc(mat.value)}</div>` : ''}</div>`; }).join('')}
+      <div class="field"><label for="batch">Batch</label><input class="inp" id="batch" value="${esc(W.batch)}"></div>`;
+  }
+
+  c.innerHTML = header(st, all) + body + `<div class="err" id="err">${esc(W.err)}</div><div class="foot"><button class="btn primary" id="next">${next}</button></div>`;
+  W.err = '';
+  wireStep(st, c);
+}
+
+function slotOf(k) { return k.slot === '__custom' ? slotLabel(k.customFrom || '10:00', k.customTo || '11:00') : k.slot; }
+function matOf(s) {
+  const k = cls(s), mod = k.module === '__new' ? k.newModule : k.module;
+  const prev = sug.subjects.find(x => x.subject === s)?.material?.[mod];
+  if (k.matMode === 'same' && prev) return {type: prev.type, value: prev.value};
+  if (k.matMode === 'link') return {type: 'link', value: k.matLink.trim()};
+  if (k.matMode === 'text') return {type: 'text', value: k.matText.trim()};
+  return {type: '', value: ''};
+}
+
+function wireStep(st, c) {
+  const err = m => { $('#err').textContent = m; };
+  $('#back').onclick = () => { if (W.pos === 0) go('home'); else { W.pos--; render(); } };
+  c.querySelectorAll('input,textarea').forEach(i => i.addEventListener('input', () => err('')));
+  const k = st.s ? cls(st.s) : null;
+
+  if (st.k === 'day') {
+    c.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { W.day = b.dataset.v; render(); });
+    $('#otherDay').onclick = () => { $('#dayBox').classList.remove('hidden'); $('#dayPick').showPicker?.(); };
+    $('#dayPick').onchange = e => { if (e.target.value) { W.day = e.target.value; render(); } };
+  }
+  if (st.k === 'subjects') {
+    c.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { const v = b.dataset.v; W.subjects = W.subjects.includes(v) ? W.subjects.filter(x => x !== v) : [...W.subjects, v]; render(); });
+    $('#addSubj').onclick = () => { $('#subjBox').classList.remove('hidden'); $('#newSubj').focus(); };
+    $('#subjOk').onclick = () => { const v = $('#newSubj').value.trim(); if (!v) return err('Type the subject name first.'); if (!W.subjects.includes(v)) W.subjects.push(v); render(); };
+    $('#newSubj').onkeydown = e => { if (e.key === 'Enter') $('#subjOk').click(); };
+  }
+  if (st.k === 'module') {
+    c.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { k.module = b.dataset.v; render(); if (k.module === '__new') $('#newMod').focus(); });
+    $('#newMod').oninput = e => { k.newModule = e.target.value; err(''); };
+  }
+  if (st.k === 'slot') {
+    c.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { k.slot = b.dataset.v; render(); });
+    const tf = $('#tf'), tt = $('#tt');
+    tf.onchange = () => k.customFrom = tf.value; tt.onchange = () => k.customTo = tt.value;
+    if (k.slot === '__custom') { k.customFrom ||= tf.value; k.customTo ||= tt.value; }
+  }
+  if (st.k === 'topics') { const t = $('#topics'); t.oninput = () => { k.topics = t.value; err(''); }; }
+  if (st.k === 'material') {
+    c.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { k.matMode = b.dataset.v; render(); const f = k.matMode === 'link' ? $('#matLink') : k.matMode === 'text' ? $('#matText') : null; f && f.focus(); });
+    $('#matLink').oninput = e => { k.matLink = e.target.value; err(''); };
+    $('#matText').oninput = e => { k.matText = e.target.value; err(''); };
+  }
+  if (st.k === 'review') {
+    c.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => { W.pos = steps().findIndex(x => x.k === 'module' && x.i === +b.dataset.jump); render(); });
+    $('#batch').oninput = e => W.batch = e.target.value;
+  }
+
+  $('#next').onclick = async () => {
+    if (st.k === 'subjects' && !W.subjects.length) return err('Tap at least one subject.');
+    if (st.k === 'module' && k.module === '__new' && !k.newModule.trim()) return err('Type the module name.');
+    if (st.k === 'module' && !k.module) return err('Choose a module.');
+    if (st.k === 'slot' && k.slot === '__custom' && !slotOf(k)) return err('Pick a start and end time.');
+    if (st.k === 'topics' && !k.topics.trim()) return err('Write at least one topic.');
+    if (st.k === 'material' && k.matMode === 'link') {
+      const v = k.matLink.trim(); if (!v) return err('Paste the link, or choose another option.');
+      if (!/^https?:\/\//i.test(v)) return err('The link should start with https://');
+    }
+    if (st.k === 'material' && k.matMode === 'text' && !k.matText.trim()) return err('Type the material name, or choose another option.');
+    if (st.k === 'review') return save();
+    W.pos++; render(); window.scrollTo(0, 0);
+  };
+}
+
+async function save() {
+  const btn = $('#next'); btn.disabled = true; btn.textContent = 'Saving…';
+  const body = { faculty_id: me.id, day: W.day, classes: W.subjects.map(s => { const k = cls(s), m = matOf(s);
+    return { subject: s, module_name: (k.module === '__new' ? k.newModule : k.module).trim(), time_slot: slotOf(k), batch: W.batch.trim(),
+      material_type: m.type, material_value: m.value, topics: k.topics.split('\n').map(x => x.trim()).filter(Boolean) }; }) };
+  try {
+    lastSaved = await api('/api/days', {method:'POST', body: JSON.stringify(body)});
+    await loadSug(); go('saved');
+  } catch (e) { W.err = e.message; render(); }
+}
+
+function renderSaved(c) {
+  const n = lastSaved.reduce((a, e) => a + e.topics.length, 0);
+  c.innerHTML = `<div class="done"><div class="tick">✓</div><h1 class="q">Saved. Thank you!</h1>
+    <p class="hint">${n} topic${n === 1 ? '' : 's'} for ${nice(W.day)}<br>${lastSaved.map(e => esc(e.subject)).join(' · ')}</p></div>
+    <div class="foot"><button class="btn primary" id="again">Add another day</button><button class="btn" id="goRep">See my monthly report</button>
+      <button class="btn ghost" id="undo">Undo, I made a mistake</button></div>`;
+  $('#again').onclick = () => { newWalk(); go('step'); };
+  $('#goRep').onclick = showReport;
+  $('#undo').onclick = async () => { for (const e of lastSaved) await api(`/api/entries/${e.id}`, {method:'DELETE'}); await loadSug(); W.pos = steps().length - 1; toast('Removed. Make your changes and save again.'); go('step'); };
+}
+
+/* ---------- my entries ---------- */
+let mine = [];
+async function renderMine(c) {
+  c.innerHTML = `<button class="back" id="back">← Back</button><h1 class="q">What I've entered</h1>
+    <div class="mhead"><button class="sq" id="pm" aria-label="Previous month">‹</button><span class="m">${monthName(mineMonth)}</span><button class="sq" id="nm" aria-label="Next month">›</button></div><div id="list"><p class="empty">Loading…</p></div>
+    <div class="foot"><button class="btn primary" id="add">Add a day's classes</button></div>`;
+  $('#back').onclick = () => go('home');
+  $('#pm').onclick = () => { mineMonth = shiftMonth(mineMonth, -1); render(); };
+  $('#nm').onclick = () => { mineMonth = shiftMonth(mineMonth, 1); render(); };
+  $('#add').onclick = () => { newWalk(); go('step'); };
+  mine = await api(`/api/entries?faculty_id=${me.id}&month=${mineMonth}`);
+  if (!mine.length) { $('#list').innerHTML = `<p class="empty">Nothing entered for ${monthName(mineMonth)} yet.</p>`; return; }
+  let h = '', last = '';
+  mine.forEach(e => {
+    if (e.day !== last) { h += `<div class="daygrp">${nice(e.day)}</div>`; last = e.day; }
+    h += `<div class="ent"><b><span class="dot" style="display:inline-block;background:${colorFor(e.subject)};margin:0 8px 1px 0"></span>${esc(e.subject)}</b>
+      <div class="meta">${esc(e.module_name)}${e.time_slot ? ' · ' + esc(e.time_slot) : ''}</div>
+      <ul>${e.topics.map(t => `<li>${esc(t.topic)}</li>`).join('')}</ul>
+      <div class="acts"><button data-edit="${e.id}">Edit</button><button class="del" data-del="${e.id}">Delete</button></div></div>`;
+  });
+  $('#list').innerHTML = h;
+  c.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { editing = structuredClone(mine.find(e => e.id == b.dataset.edit)); go('edit'); });
+  c.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    const e = mine.find(x => x.id == b.dataset.del);
+    await api(`/api/entries/${e.id}`, {method:'DELETE'}); render();
+    toast('Entry deleted', async () => {
+      await api('/api/days', {method:'POST', body: JSON.stringify({faculty_id: me.id, day: e.day, classes: [{subject: e.subject, module_name: e.module_name, time_slot: e.time_slot, batch: e.batch, material_type: e.material_type, material_value: e.material_value, topics: e.topics.map(t => t.topic)}]})});
+      render();
     });
   });
-  $('tb').innerHTML = h;
 }
 
-function chRow(c={chapter:'',topic:'',hours:DEF_HOURS,date:''}){
-  const d = document.createElement('div'); d.className = 'ch';
-  d.innerHTML = `<input placeholder="Chapter 1"><input placeholder="Topic covered"><input><input type="date"><button class="ghost" title="Remove chapter">✕</button>`;
-  const ins = d.querySelectorAll('input');
-  ins[0].value=c.chapter; ins[1].value=c.topic; ins[2].value=c.hours; ins[3].value=c.date;
-  if (!c.date) { const last=[...$('chs').querySelectorAll('input[type=date]')].pop(); if (last) ins[3].value=last.value; }
-  d.querySelector('button').onclick = () => d.remove();
-  $('chs').appendChild(d);
+/* ---------- edit one entry ---------- */
+let editing = null;
+function renderEdit(c) {
+  const e = editing;
+  c.innerHTML = `<button class="back" id="back">← Back</button><h1 class="q">Edit this class</h1>
+    <div class="field"><label>Day</label><input type="date" class="inp" id="eDay" value="${e.day}"></div>
+    <div class="field"><label>Subject</label><input class="inp" id="eSubj" value="${esc(e.subject)}"></div>
+    <div class="field"><label>Module</label><input class="inp" id="eMod" value="${esc(e.module_name)}"></div>
+    <div class="field"><label>Time</label><input class="inp" id="eSlot" value="${esc(e.time_slot)}"></div>
+    <div class="field"><label>Topics (leave the chapter number empty to fill it in automatically)</label><div id="eTopics"></div><button class="btn ghost" id="eAdd" style="width:100%;min-height:50px;font-size:17px">+ Add a topic</button></div>
+    <div class="field"><label>Study material (link or name)</label><input class="inp" id="eMat" value="${esc(e.material_value)}"></div>
+    <div class="field"><label>Batch</label><input class="inp" id="eBatch" value="${esc(e.batch)}"></div>
+    <div class="err" id="err"></div><div class="foot"><button class="btn primary" id="eSave">Save changes</button></div>`;
+  const rows = $('#eTopics');
+  const addRow = (t = {chapter:'', topic:''}) => { const d = document.createElement('div'); d.className = 'trow';
+    d.innerHTML = `<input class="inp" placeholder="Auto"><input class="inp" placeholder="Topic"><button class="x" aria-label="Remove topic">×</button>`;
+    const [a, b] = d.querySelectorAll('input'); a.value = t.chapter; b.value = t.topic; d.querySelector('button').onclick = () => d.remove(); rows.appendChild(d); };
+  e.topics.forEach(addRow);
+  $('#eAdd').onclick = () => addRow();
+  $('#back').onclick = () => go('mine');
+  $('#eSave').onclick = async () => {
+    const topics = [...rows.children].map(r => { const [a, b] = r.querySelectorAll('input'); return {chapter: a.value.trim(), topic: b.value.trim()}; }).filter(t => t.topic);
+    if (!topics.length) { $('#err').textContent = 'Keep at least one topic.'; return; }
+    const mv = $('#eMat').value.trim();
+    try {
+      await api(`/api/entries/${e.id}`, {method:'PUT', body: JSON.stringify({day: $('#eDay').value, subject: $('#eSubj').value, module_name: $('#eMod').value, time_slot: $('#eSlot').value, batch: $('#eBatch').value, material_type: /^https?:\/\//i.test(mv) ? 'link' : 'text', material_value: mv, topics})});
+      await loadSug(); toast('Changes saved'); go('mine');
+    } catch (err) { $('#err').textContent = err.message; }
+  };
 }
-function setMType(){ const l=$('mtype').value==='link'; $('mvalLbl').textContent = l?'Material link (PDF / Drive URL)':'Book or material name'; $('mval').placeholder = l?'https://drive.google.com/...':'Basics of Hospital Administration, 2nd ed.'; }
 
-function openForm(md){
-  editing = md ? md.id : null;
-  $('formTitle').textContent = md ? 'Edit module' : 'New module';
-  $('batch').value = md ? md.batch : (modules.at(-1)?.batch || '2026-27');
-  $('subject').value = md ? md.subject : '';
-  $('mname').value = md ? md.module_name : '';
-  $('mtype').value = md ? md.material_type : 'link';
-  $('mval').value = md ? md.material_value : '';
-  setMType();
-  $('chs').innerHTML = '';
-  (md ? md.chapters : [undefined]).forEach(c => chRow(c));
-  $('err').textContent = '';
-  $('formCard').classList.remove('hidden');
-  $('formCard').scrollIntoView({behavior:'smooth', block:'start'});
+/* ============================== report ============================== */
+let repFac = null, repMonth = monthKey(new Date());
+async function showReport() {
+  history.pushState({}, '', '/report');
+  $('#wiz').classList.add('hidden'); $('#repView').classList.remove('hidden');
+  $('#topReport').classList.add('hidden'); $('#topHome').classList.toggle('hidden', !me);
+  repFac = repFac || me?.id || faculty[0]?.id;
+  const R = $('#repView');
+  R.innerHTML = `<div class="rep-ctrl">
+      <select id="rFac" aria-label="Teacher">${faculty.map(f => `<option value="${f.id}" ${f.id == repFac ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select>
+      <div class="mon"><button id="rPrev" aria-label="Previous month">‹</button><span id="rMon"></span><button id="rNext" aria-label="Next month">›</button></div>
+      <span class="sp"></span>
+      <button class="pill-btn" id="rPrint">Print</button>
+      <a class="pill-btn dark" id="rXls">Download Excel</a></div>
+    <div class="sheet" id="sheet"></div>`;
+  $('#rFac').onchange = e => { repFac = +e.target.value; loadReport(); };
+  $('#rPrev').onclick = () => { repMonth = shiftMonth(repMonth, -1); loadReport(); };
+  $('#rNext').onclick = () => { repMonth = shiftMonth(repMonth, 1); loadReport(); };
+  $('#rPrint').onclick = () => window.print();
+  loadReport(); window.scrollTo(0, 0);
 }
-window.edit = id => openForm(modules.find(m=>m.id===id));
-window.del = async id => {
-  const md = modules.find(m=>m.id===id);
-  if (!confirm(`Delete “${md.module_name}” (${md.subject})?`)) return;
-  await api(`/api/modules/${id}`, {method:'DELETE'}); toast('Module deleted'); refresh();
-};
 
-$('save').onclick = async () => {
-  const chapters = [...$('chs').children].map(r => { const v=[...r.querySelectorAll('input')].map(i=>i.value.trim()); return {chapter:v[0], topic:v[1], hours:v[2], date:v[3]}; }).filter(c => c.chapter || c.topic || c.date);
-  const err = m => { $('err').textContent = m; };
-  if (!$('subject').value.trim() || !$('mname').value.trim()) return err('Enter a subject and module name.');
-  if (!chapters.length) return err('Add at least one chapter.');
-  if (chapters.some(c => !c.topic)) return err('Every chapter needs a topic.');
-  if (chapters.some(c => !c.date)) return err('Pick a date for every chapter.');
-  const body = {faculty_id:+$('fac').value, month:$('mon').value, batch:$('batch').value, subject:$('subject').value, module_name:$('mname').value, material_type:$('mtype').value, material_value:$('mval').value, chapters};
-  $('save').disabled = true;
-  try {
-    await api(editing ? `/api/modules/${editing}` : '/api/modules', {method: editing?'PUT':'POST', body: JSON.stringify(body)});
-    $('formCard').classList.add('hidden'); toast(editing ? 'Module updated' : 'Module saved'); refresh();
-  } catch(e) { err(e.message); } finally { $('save').disabled = false; }
-};
-$('formCard').addEventListener('input', () => $('err').textContent='');
-$('newBtn').onclick = () => openForm(null);
-$('cancel').onclick = () => $('formCard').classList.add('hidden');
-$('addCh').onclick = () => chRow();
-$('mtype').onchange = setMType;
-$('fac').onchange = refresh; $('mon').onchange = refresh;
-$('printBtn').onclick = () => window.print();
-$('addFacBtn').onclick = async () => {
-  const name = (prompt('Faculty name (for example, Ms Priya)')||'').trim();
-  if (!name) return;
-  const f = await api('/api/faculty', {method:'POST', body: JSON.stringify({name})});
-  await loadFaculty(f.id); toast('Faculty added'); refresh();
-};
+async function loadReport() {
+  $('#rMon').textContent = monthName(repMonth);
+  $('#rXls').href = `/api/report.xlsx?faculty_id=${repFac}&month=${repMonth}`;
+  const r = await api(`/api/report?faculty_id=${repFac}&month=${repMonth}`);
+  const subjects = new Set(r.groups.map(g => g.subject)).size;
+  let h = `<div class="sheet-h"><div class="t"><div class="eyebrow">Monthly portion completion report</div><h2>${monthName(repMonth)}</h2>
+    <div class="who">Faculty name: <b style="color:var(--ink)">${esc(r.faculty)}</b></div></div>
+    <div class="stats"><div class="stat"><b>${r.total_classes}</b><span>classes</span></div><div class="stat"><b>${r.total_topics}</b><span>topics</span></div><div class="stat"><b>${subjects}</b><span>subject${subjects === 1 ? '' : 's'}</span></div></div></div>`;
+  if (!r.groups.length) {
+    $('#sheet').innerHTML = h + `<div class="r-empty"><h3>Nothing for ${monthName(repMonth)} yet</h3>Entries appear here as soon as they're saved.</div>`; return;
+  }
+  const mat = g => !g.material_value ? '<span class="hrs">—</span>' : g.material_type === 'link'
+    ? `<a class="mat" href="${esc(g.material_value)}" target="_blank" rel="noopener">📄 Open study material</a>`
+    : `<span class="mat txt">📘 ${esc(g.material_value)}</span>`;
+  // desktop table
+  let t = `<div class="rt-wrap" style="overflow-x:auto"><table class="rt"><thead><tr><th style="width:52px">S.No</th><th style="width:14%">Subject</th><th style="width:14%">Module name</th><th style="width:106px">Module</th><th style="width:auto">Topic</th><th style="width:118px">Hours</th><th style="width:112px">Date</th><th style="width:15%">Study material</th></tr></thead><tbody>`;
+  r.groups.forEach((g, i) => {
+    const n = g.rows.length, cls = (i % 2 ? 'g-odd' : '');
+    g.rows.forEach((row, j) => {
+      t += `<tr class="${cls} ${j === 0 ? 'first' : ''}">`;
+      if (j === 0) t += `<td class="grp" rowspan="${n}"><span class="num">${i+1}</span></td>
+        <td class="grp" rowspan="${n}"><div class="subj"><span class="dot" style="background:${colorFor(g.subject)}"></span>${esc(g.subject)}</div>${g.batch ? `<span class="batch">Batch ${esc(g.batch)}</span>` : ''}</td>
+        <td class="grp" rowspan="${n}"><div class="modn">${esc(g.module_name)}</div></td>`;
+      t += `<td class="chap">${esc(row.chapter)}</td><td>${esc(row.topic)}</td><td class="hrs">${esc(row.hours)}</td><td><span class="date">${ddmmyyyy(row.date)}</span></td>`;
+      if (j === 0) t += `<td class="grp" rowspan="${n}">${mat(g)}</td>`;
+      t += '</tr>';
+    });
+  });
+  t += '</tbody></table></div>';
+  // phone cards
+  let m = '<div class="mcards">';
+  r.groups.forEach((g, i) => {
+    m += `<div class="mcard"><div class="mh"><div class="subj" style="font-size:16px"><span class="num" style="width:26px;height:26px;font-size:13px">${i+1}</span><span class="dot" style="background:${colorFor(g.subject)}"></span>${esc(g.subject)}</div><div class="modn">${esc(g.module_name)}</div>${g.batch ? `<span class="batch">Batch ${esc(g.batch)}</span>` : ''}</div>`;
+    g.rows.forEach(row => { m += `<div class="tp"><span class="chap">${esc(row.chapter.replace(/^Chapter\s*/i, ''))}</span><span>${esc(row.topic)}</span><span></span><span><span class="date">${shortD(row.date)}</span> <span class="hrs">${esc(row.hours)}</span></span></div>`; });
+    m += `<div class="mf">${mat(g)}</div></div>`;
+  });
+  m += '</div>';
+  $('#sheet').innerHTML = h + t + m;
+}
 
-(async () => {
-  const sel = loadSel();
-  const now = new Date();
-  $('mon').value = sel.m || `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
-  await loadFaculty();
-  if (sel.f && faculty.some(f=>String(f.id)===sel.f)) $('fac').value = sel.f;
-  refresh();
-})();
+$('#topReport').onclick = showReport;
+$('#topHome').onclick = () => go('home');
+window.onpopstate = () => { if (location.pathname.startsWith('/report')) showReport(); else go(me ? 'home' : 'who'); };
+boot();
 </script>
 </body>
 </html>
