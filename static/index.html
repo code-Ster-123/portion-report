@@ -74,6 +74,51 @@ textarea.inp{min-height:190px;line-height:1.7;resize:vertical}
 .rv li{margin:2px 0}
 .rv .chg{float:right;font-size:15px}
 
+/* breadcrumb: where am I in subject → module */
+.crumb{background:var(--paper-2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:14px;font-size:15px;color:var(--muted)}
+.crumb b{color:var(--ink);font-weight:600}
+.crumb .c-s,.crumb .c-m{display:flex;gap:8px;align-items:flex-start}
+.crumb .c-s .dot{margin-top:6px}
+.crumb .c-m{margin:4px 0 0 2px}
+.crumb .c-arrow{color:var(--accent)}
+.sub-h{font-family:var(--serif);font-weight:500;font-size:22px;margin:26px 0 6px}
+
+/* flowchart: Day → Subjects → Modules → Topics */
+.explain{background:var(--paper-2);border:1px solid var(--line);border-radius:18px;padding:16px;margin:18px 0 4px}
+.ex-h{font-weight:600;font-size:16px;margin-bottom:12px}
+.flow{display:flex;flex-direction:column;align-items:stretch}
+.f-step{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1.5px solid var(--line-2);border-radius:16px;padding:12px 14px}
+.f-ico{flex:none;width:42px;height:42px;border-radius:12px;background:var(--accent-soft);display:grid;place-items:center;font-size:21px}
+.f-txt{display:flex;flex-direction:column;min-width:0}
+.f-txt b{font-size:18px}
+.f-many{align-self:flex-start;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--sage);background:var(--sage-soft);border-radius:999px;padding:2px 8px;margin:3px 0 2px}
+.f-d{color:var(--muted);font-size:15px;line-height:1.35}
+.f-ex{font-size:15px;margin-top:4px;font-style:italic;color:var(--accent-ink)}
+.f-arrow{align-self:center;color:var(--accent);font-size:20px;line-height:1;margin:4px 0}
+.flow.compact .f-step{padding:9px 12px}
+.flow.compact .f-ico{width:36px;height:36px;font-size:18px}
+.flow.compact .f-txt b{font-size:17px}
+
+/* the day as a tree */
+.tree{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 14px 6px}
+.t-day{display:flex;gap:10px;align-items:center;font-weight:600;font-size:17px;padding-bottom:10px;border-bottom:1px dashed var(--line-2);margin-bottom:10px}
+.t-ico{width:34px;height:34px;border-radius:10px;background:var(--accent-soft);display:grid;place-items:center;font-size:17px}
+.t-branch{position:relative;margin-left:16px;padding-left:16px;border-left:2px solid var(--line-2);padding-bottom:8px}
+.t-branch:last-child{border-left-color:transparent}
+.t-branch>.t-node{position:relative}
+.t-branch>.t-node:before{content:"";position:absolute;left:-18px;top:-8px;width:14px;height:26px;border-left:2px solid var(--line-2);border-bottom:2px solid var(--line-2);border-bottom-left-radius:10px}
+.t-node{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:8px 10px;margin-bottom:6px}
+.t-subj{background:var(--paper-2);border:1px solid var(--line)}
+.t-subj .dot{margin-top:7px}
+.t-subj b{font-size:17px}
+.t-subj small{display:block;color:var(--muted);font-size:14px}
+.t-mod{background:var(--accent-soft);color:var(--accent-ink);font-weight:500;font-size:16px}
+.t-mod .link-btn{font-size:14px;padding:0 0 0 6px}
+.t-lbl{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.8;font-weight:600}
+.t-topics{margin:2px 0 4px;padding-left:24px;font-size:16px}
+.t-topics li{margin:2px 0}
+.t-mat{font-size:14px;color:var(--muted);margin:0 0 6px 4px;word-break:break-word}
+
 /* saved */
 .done{text-align:center;margin:auto 0}
 .done .tick{width:84px;height:84px;border-radius:50%;background:var(--sage-soft);color:var(--sage);display:grid;place-items:center;margin:0 auto 16px;font-size:44px}
@@ -221,21 +266,56 @@ let lastSaved = null;
 let mineMonth = monthKey(new Date());
 
 function newWalk() {
-  W = { day: iso(new Date()), subjects: [], classes: {}, batch: sug.batch || '2026-27', pos: 0, err: '' };
+  W = { day: iso(new Date()), subjects: [], S: {}, M: {}, batch: sug.batch || '2026-27', pos: 0, err: '' };
 }
-function cls(subject) {
-  if (!W.classes[subject]) {
-    const s = sug.subjects.find(x => x.subject === subject);
-    W.classes[subject] = { subject, module: s?.modules[0] || '', newModule: '', slot: s?.time_slot || sug.time_slots[0] || DEFAULT_SLOTS[0],
-      customFrom: '', customTo: '', topics: '', matMode: '', matLink: '', matText: '' };
+/* per subject: time slot + the modules taught */
+function subj(s) {
+  if (!W.S[s]) {
+    const g = sug.subjects.find(x => x.subject === s);
+    W.S[s] = { slot: g?.time_slot || sug.time_slots[0] || DEFAULT_SLOTS[0], customFrom: '', customTo: '', modules: [] };
   }
-  return W.classes[subject];
+  return W.S[s];
 }
+/* per module (inside a subject): topics + study material */
+function mod(s, m) {
+  const key = s + '\u0001' + m;
+  if (!W.M[key]) W.M[key] = { topics: '', matMode: '', matLink: '', matText: '' };
+  return W.M[key];
+}
+const knownModules = s => sug.subjects.find(x => x.subject === s)?.modules || [];
+const topicsOf = (s, m) => mod(s, m).topics.split('\n').map(x => x.trim()).filter(Boolean);
 function steps() {
   const list = [{k:'day'}, {k:'subjects'}];
-  W.subjects.forEach((s, i) => ['module','slot','topics','material'].forEach(k => list.push({k, s, i})));
+  W.subjects.forEach((s, i) => {
+    list.push({k:'slot', s, i}, {k:'modules', s, i});
+    subj(s).modules.forEach((m, j) => list.push({k:'topics', s, i, m, j}, {k:'material', s, i, m, j}));
+  });
   list.push({k:'review'});
   return list;
+}
+/* the day as a tree: Day → Subjects → Modules → Topics */
+function dayTree(day, items, opts = {}) {
+  return `<div class="tree"><div class="t-day"><span class="t-ico">📅</span>${nice(day)}</div>
+    ${items.map(it => `<div class="t-branch">
+      <div class="t-node t-subj"><span class="dot" style="background:${colorFor(it.subject)}"></span><div><b>${esc(it.subject)}</b>${it.slot ? `<small>${esc(it.slot)}</small>` : ''}</div></div>
+      ${it.modules.map(md => `<div class="t-branch t-mods">
+        <div class="t-node t-mod"><div style="flex:1"><span class="t-lbl">Module</span>${esc(md.name)}</div>${opts.change ? `<button class="link-btn" data-jump="${esc(it.subject)}\u0001${esc(md.name)}">Change</button>` : ''}</div>
+        <ul class="t-topics">${md.topics.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+        ${md.mat && md.mat.value ? `<div class="t-mat">${md.mat.type === 'link' ? '📄 Study material link added' : '📘 ' + esc(md.mat.value)}</div>` : ''}
+      </div>`).join('')}
+    </div>`).join('')}</div>`;
+}
+/* the flowchart that explains the hierarchy */
+function flowchart(compact) {
+  const rows = [
+    ['📅', 'Day', 'The day you took the class', 'Thursday, 10 December', false],
+    ['📚', 'Subjects', 'One or more subjects that day', 'Hospital Administration', true],
+    ['📂', 'Modules', 'One or more modules inside each subject', 'Hospital Finance', true],
+    ['✏️', 'Topics', 'The topics you covered in each module', 'Budgeting basics, Cost centres', true],
+  ];
+  return `<div class="flow ${compact ? 'compact' : ''}">${rows.map(([ico, t, d, ex, many], i) => `
+    <div class="f-step"><div class="f-ico">${ico}</div><div class="f-txt"><b>${t}</b>${many ? '<span class="f-many">can be more than one</span>' : ''}<span class="f-d">${d}</span>${compact ? '' : `<span class="f-ex">e.g. ${ex}</span>`}</div></div>
+    ${i < rows.length - 1 ? '<div class="f-arrow" aria-hidden="true">↓</div>' : ''}`).join('')}</div>`;
 }
 
 /* ============================== boot ============================== */
@@ -266,6 +346,7 @@ function render() {
   if (view === 'mine') return renderMine(c);
   if (view === 'edit') return renderEdit(c);
   if (view === 'saved') return renderSaved(c);
+  if (view === 'guide') return renderGuide(c);
   renderStep(c);
 }
 
@@ -291,25 +372,51 @@ function renderHome(c) {
   c.innerHTML = `
     <p class="hint" style="margin:0">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</p>
     <h1 class="greet">${hello},<br>${esc(me.name)}</h1>
-    <p class="hint">Let's note down the classes you took. It takes about a minute, and your monthly report is arranged for you.</p>
-    <div class="illus"><span>1 · Pick the day</span><span>2 · Pick the subjects</span><span>3 · Write the topics</span></div>
+    <p class="hint">Note down the classes you took. Your monthly report is arranged for you.</p>
+    <button class="btn primary" id="start" style="width:100%">Add a day's classes</button>
+    <div class="explain"><div class="ex-h">How your entries are organised</div>${flowchart(true)}
+      <button class="link-btn" id="guide" style="margin-top:6px">See an example</button></div>
     <div class="foot">
-      <button class="btn primary" id="start">Add a day's classes</button>
       <button class="btn" id="mine">See what I've entered</button>
       <button class="btn ghost" id="goRep">See my monthly report</button>
       <button class="link-btn" id="switch" style="align-self:center">Not ${esc(me.name)}? Change</button>
     </div>`;
   $('#start').onclick = () => { newWalk(); go('step'); };
+  $('#guide').onclick = () => go('guide');
   $('#mine').onclick = () => go('mine');
   $('#goRep').onclick = showReport;
   $('#switch').onclick = () => { store.set('pcr-me', null); me = null; go('who'); };
+}
+
+function renderGuide(c) {
+  const example = [
+    {subject: 'Hospital Administration', slot: '9:00 – 12:00 (3 hrs)', modules: [
+      {name: 'Introduction and Overview', topics: ['Types of Hospitals', 'Org Struct. of Hospitals']},
+      {name: 'Hospital Finance', topics: ['Budgeting basics', 'Cost centres']}]},
+    {subject: 'Digital Systems in Healthcare', slot: '1:00 – 4:00 (3 hrs)', modules: [
+      {name: 'Telemedicine and AI in Healthcare', topics: ['Types of Telemedicine', 'Remote Patient Monitoring']}]}];
+  c.innerHTML = `<button class="back" id="back">← Back</button>
+    <h1 class="q">How it's organised</h1>
+    <p class="hint">Every entry follows the same four steps, from the day down to the topics.</p>
+    ${flowchart(false)}
+    <h2 class="sub-h">An example day</h2>
+    <p class="hint">Two subjects were taught. The first subject had two modules, and each module has its own topics.</p>
+    ${dayTree('2026-12-10', example)}
+    <p class="hint" style="margin-top:16px">The app turns this into the monthly report table. Each module becomes one block, and chapter numbers are added for you.</p>
+    <div class="foot"><button class="btn primary" id="start">Add a day's classes</button></div>`;
+  $('#back').onclick = () => go('home');
+  $('#start').onclick = () => { newWalk(); go('step'); };
 }
 
 function header(st, all) {
   const i = W.pos, total = all.length;
   let h = `<div class="progress" aria-label="Step ${i+1} of ${total}">${all.map((_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('')}</div>
     <button class="back" id="back">← Back</button>`;
-  if (st.s) h += `<span class="tag"><span class="dot" style="background:${colorFor(st.s)};margin:0"></span>${W.subjects.length > 1 ? `Subject ${st.i+1} of ${W.subjects.length} · ` : ''}${esc(st.s)}</span>`;
+  if (st.s) {
+    const mods = subj(st.s).modules;
+    h += `<div class="crumb"><div class="c-s"><span class="dot" style="background:${colorFor(st.s)}"></span><span>${W.subjects.length > 1 ? `Subject ${st.i+1} of ${W.subjects.length} · ` : 'Subject · '}<b>${esc(st.s)}</b></span></div>
+      ${st.m ? `<div class="c-m"><span class="c-arrow">↳</span><span>${mods.length > 1 ? `Module ${st.j+1} of ${mods.length} · ` : 'Module · '}<b>${esc(st.m)}</b></span></div>` : ''}</div>`;
+  }
   return h;
 }
 
@@ -329,7 +436,7 @@ function renderStep(c) {
   if (st.k === 'day') {
     const quick = [{v: iso(today), label: 'Today', sub: nice(iso(today))}, {v: iso(y1), label: 'Yesterday', sub: nice(iso(y1))}, {v: iso(y2), label: nice(iso(y2), {weekday:'long'}), sub: nice(iso(y2))}];
     const other = !quick.some(q => q.v === W.day);
-    body = `<h1 class="q">Which day do you want to fill?</h1><p class="hint">Choose the day you took the class.</p>
+    body = `<h1 class="q">Which day do you want to fill?</h1><p class="hint">Choose the day you took the classes.</p>
       <div class="opts">${optList(quick, W.day)}
         <button class="opt ${other ? 'sel' : ''}" id="otherDay"><span class="mark">${other ? '✓' : ''}</span><span>Another day${other ? `<small>${nice(W.day)}</small>` : ''}</span></button></div>
       <div class="field ${other ? '' : 'hidden'}" id="dayBox"><label for="dayPick">Pick the date</label><input type="date" class="inp" id="dayPick" value="${W.day}" max="${iso(today)}"></div>`;
@@ -337,56 +444,53 @@ function renderStep(c) {
   if (st.k === 'subjects') {
     const known = sug.subjects.map(s => s.subject);
     const extra = W.subjects.filter(s => !known.includes(s));
-    body = `<h1 class="q">What did you teach on ${nice(W.day, {weekday:'long'})}?</h1><p class="hint">Tap every subject you taught that day. You can pick more than one.</p>
+    body = `<h1 class="q">Which subjects did you teach on ${nice(W.day, {weekday:'long'})}?</h1><p class="hint">Tap every subject you taught that day. Next, you'll pick the modules inside each one.</p>
       <div class="opts">${optList([...known, ...extra], W.subjects, 'v', true)}
-        <button class="opt add" id="addSubj">+ Add another subject</button></div>
+        <button class="opt add" id="addSubj">+ Add a new subject</button></div>
       <div class="hidden" id="subjBox"><div class="field"><label for="newSubj">Subject name</label><input class="inp" id="newSubj" placeholder="Hospital Administration"></div>
         <button class="btn" id="subjOk" style="width:100%;margin-top:8px">Add this subject</button></div>`;
   }
-  if (st.k === 'module') {
-    const k = cls(st.s), mods = sug.subjects.find(x => x.subject === st.s)?.modules || [];
-    const isNew = k.module === '__new' || (!mods.length);
-    if (!mods.length && k.module !== '__new') k.module = '__new';
-    body = `<h1 class="q">Which module was it?</h1><p class="hint">${mods.length ? 'The one you taught most recently is on top.' : 'This is a new subject, so type the module name.'}</p>
-      <div class="opts">${optList(mods, k.module)}${mods.length ? `<button class="opt add ${k.module === '__new' ? 'sel' : ''}" data-v="__new"><span class="mark">${k.module === '__new' ? '✓' : ''}</span>+ A new module</button>` : ''}</div>
-      <div class="field ${isNew ? '' : 'hidden'}"><label for="newMod">Module name</label><input class="inp" id="newMod" value="${esc(k.newModule)}" placeholder="Telemedicine and AI in Healthcare"></div>`;
-  }
   if (st.k === 'slot') {
-    const norm = x => x.replace(/[\s–-]/g, ''), seen = new Set();
-    const k = cls(st.s), slots = [...sug.time_slots, ...DEFAULT_SLOTS].filter(x => { const n = norm(x); if (seen.has(n)) return false; seen.add(n); return true; }).slice(0, 4);
-    const custom = k.slot === '__custom';
-    body = `<h1 class="q">What time was the class?</h1><p class="hint">${esc(st.s)} on ${nice(W.day, {weekday:'long'})}</p>
-      <div class="opts">${optList(slots, k.slot)}<button class="opt ${custom ? 'sel' : ''}" data-v="__custom"><span class="mark">${custom ? '✓' : ''}</span>A different time</button></div>
-      <div class="row2 ${custom ? '' : 'hidden'}" style="margin-top:12px"><div class="field" style="margin:0"><label for="tf">From</label><input type="time" class="inp" id="tf" value="${k.customFrom || '10:00'}"></div>
-        <div class="field" style="margin:0"><label for="tt">To</label><input type="time" class="inp" id="tt" value="${k.customTo || '11:00'}"></div></div>`;
+    const S = subj(st.s), norm = x => x.replace(/[\s–-]/g, ''), seen = new Set();
+    const slots = [...sug.time_slots, ...DEFAULT_SLOTS].filter(x => { const n = norm(x); if (seen.has(n)) return false; seen.add(n); return true; }).slice(0, 4);
+    const custom = S.slot === '__custom';
+    body = `<h1 class="q">What time was your ${esc(st.s)} class?</h1><p class="hint">${nice(W.day, {weekday:'long', day:'numeric', month:'long'})}</p>
+      <div class="opts">${optList(slots, S.slot)}<button class="opt ${custom ? 'sel' : ''}" data-v="__custom"><span class="mark">${custom ? '✓' : ''}</span>A different time</button></div>
+      <div class="row2 ${custom ? '' : 'hidden'}" style="margin-top:12px"><div class="field" style="margin:0"><label for="tf">From</label><input type="time" class="inp" id="tf" value="${S.customFrom || '10:00'}"></div>
+        <div class="field" style="margin:0"><label for="tt">To</label><input type="time" class="inp" id="tt" value="${S.customTo || '11:00'}"></div></div>`;
+  }
+  if (st.k === 'modules') {
+    const S = subj(st.s), known = knownModules(st.s), extra = S.modules.filter(m => !known.includes(m));
+    body = `<h1 class="q">Which modules of ${esc(st.s)} did you teach?</h1>
+      <p class="hint">${known.length ? 'Tap every module you covered. You can pick more than one.' : 'This is a new subject, so add the module names.'} You'll write the topics for each module next.</p>
+      <div class="opts">${optList([...known, ...extra], S.modules, 'v', true)}
+        <button class="opt add" id="addMod">+ Add a new module</button></div>
+      <div class="${known.length ? 'hidden' : ''}" id="modBox"><div class="field"><label for="newMod">Module name</label><input class="inp" id="newMod" placeholder="Hospital Finance"></div>
+        <button class="btn" id="modOk" style="width:100%;margin-top:8px">Add this module</button></div>`;
   }
   if (st.k === 'topics') {
-    const k = cls(st.s);
-    body = `<h1 class="q">What topics did you cover?</h1><p class="hint">Write one topic on each line. Tip: tap the 🎤 on your keyboard to speak instead of typing.</p>
-      <textarea class="inp" id="topics" placeholder="Types of Telemedicine&#10;Remote Patient Monitoring">${esc(k.topics)}</textarea>
+    const M = mod(st.s, st.m);
+    body = `<h1 class="q">What topics did you cover in this module?</h1><p class="hint">Write one topic on each line.</p>
+      <textarea class="inp" id="topics" placeholder="Budgeting basics&#10;Cost centres">${esc(M.topics)}</textarea>
       <p class="hint" style="font-size:15px;margin:10px 0 0">Chapter numbers are added for you.</p>`;
   }
   if (st.k === 'material') {
-    const k = cls(st.s), mod = k.module === '__new' ? k.newModule : k.module;
-    const prev = sug.subjects.find(x => x.subject === st.s)?.material?.[mod];
-    if (!k.matMode) k.matMode = prev ? 'same' : 'none';
+    const M = mod(st.s, st.m), prev = sug.subjects.find(x => x.subject === st.s)?.material?.[st.m];
+    if (!M.matMode) M.matMode = prev ? 'same' : 'none';
     const items = [];
-    if (prev) items.push({v:'same', label:'Same as last time', sub: prev.value});
+    if (prev) items.push({v:'same', label:'Same as last time', sub: prev.type === 'link' ? 'The link you added before' : prev.value});
     items.push({v:'link', label:'Paste a link to a PDF'}, {v:'text', label:'Type the book or material name'}, {v:'none', label: prev ? 'Leave it out this time' : 'No study material'});
-    body = `<h1 class="q">Which study material did you use?</h1><p class="hint">For “${esc(mod)}”. This is optional.</p>
-      <div class="opts">${optList(items, k.matMode)}</div>
-      <div class="field ${k.matMode === 'link' ? '' : 'hidden'}"><label for="matLink">Link (Google Drive or PDF)</label><input class="inp" id="matLink" inputmode="url" value="${esc(k.matLink)}" placeholder="https://drive.google.com/…"></div>
-      <div class="field ${k.matMode === 'text' ? '' : 'hidden'}"><label for="matText">Book or material name</label><input class="inp" id="matText" value="${esc(k.matText)}" placeholder="Basics of Hospital Administration"></div>`;
-    if (st.i === W.subjects.length - 1) next = 'Check and save';
+    body = `<h1 class="q">Which study material did you use?</h1><p class="hint">For this module. This is optional.</p>
+      <div class="opts">${optList(items, M.matMode)}</div>
+      <div class="field ${M.matMode === 'link' ? '' : 'hidden'}"><label for="matLink">Link (Google Drive or PDF)</label><input class="inp" id="matLink" inputmode="url" value="${esc(M.matLink)}" placeholder="https://drive.google.com/…"></div>
+      <div class="field ${M.matMode === 'text' ? '' : 'hidden'}"><label for="matText">Book or material name</label><input class="inp" id="matText" value="${esc(M.matText)}" placeholder="Basics of Hospital Administration"></div>`;
+    if (W.pos === all.length - 2) next = 'Check and save';
   }
   if (st.k === 'review') {
     next = 'Save';
-    body = `<h1 class="q">Please check before saving</h1><p class="hint">${nice(W.day)}</p>
-      ${W.subjects.map((s, i) => { const k = cls(s), mod = k.module === '__new' ? k.newModule : k.module, mat = matOf(s);
-        const t = k.topics.split('\n').map(x => x.trim()).filter(Boolean);
-        return `<div class="rv"><button class="link-btn chg" data-jump="${i}">Change</button><h3><span class="dot" style="display:inline-block;background:${colorFor(s)};margin:0 8px 1px 0"></span>${esc(s)}</h3>
-          <div class="meta">${esc(mod)} · ${esc(slotOf(k))}</div><ol>${t.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
-          ${mat.value ? `<div class="meta" style="margin:8px 0 0;word-break:break-word">${mat.type === 'link' ? '📄 Study material link added' : '📘 ' + esc(mat.value)}</div>` : ''}</div>`; }).join('')}
+    const n = W.subjects.reduce((a, s) => a + subj(s).modules.reduce((b, m) => b + topicsOf(s, m).length, 0), 0);
+    body = `<h1 class="q">Please check before saving</h1><p class="hint">${W.subjects.length} subject${W.subjects.length === 1 ? '' : 's'} · ${n} topic${n === 1 ? '' : 's'}. Tap “Change” to fix anything.</p>
+      ${dayTree(W.day, dayItems(), {change: true})}
       <div class="field"><label for="batch">Batch</label><input class="inp" id="batch" value="${esc(W.batch)}"></div>`;
   }
 
@@ -395,13 +499,15 @@ function renderStep(c) {
   wireStep(st, c);
 }
 
-function slotOf(k) { return k.slot === '__custom' ? slotLabel(k.customFrom || '10:00', k.customTo || '11:00') : k.slot; }
-function matOf(s) {
-  const k = cls(s), mod = k.module === '__new' ? k.newModule : k.module;
-  const prev = sug.subjects.find(x => x.subject === s)?.material?.[mod];
-  if (k.matMode === 'same' && prev) return {type: prev.type, value: prev.value};
-  if (k.matMode === 'link') return {type: 'link', value: k.matLink.trim()};
-  if (k.matMode === 'text') return {type: 'text', value: k.matText.trim()};
+function dayItems() {
+  return W.subjects.map(s => ({subject: s, slot: slotOf(s), modules: subj(s).modules.map(m => ({name: m, topics: topicsOf(s, m), mat: matOf(s, m)}))}));
+}
+function slotOf(s) { const S = subj(s); return S.slot === '__custom' ? slotLabel(S.customFrom || '10:00', S.customTo || '11:00') : S.slot; }
+function matOf(s, m) {
+  const M = mod(s, m), prev = sug.subjects.find(x => x.subject === s)?.material?.[m];
+  if (M.matMode === 'same' && prev) return {type: prev.type, value: prev.value};
+  if (M.matMode === 'link') return {type: 'link', value: M.matLink.trim()};
+  if (M.matMode === 'text') return {type: 'text', value: M.matText.trim()};
   return {type: '', value: ''};
 }
 
@@ -409,7 +515,6 @@ function wireStep(st, c) {
   const err = m => { $('#err').textContent = m; };
   $('#back').onclick = () => { if (W.pos === 0) go('home'); else { W.pos--; render(); } };
   c.querySelectorAll('input,textarea').forEach(i => i.addEventListener('input', () => err('')));
-  const k = st.s ? cls(st.s) : null;
 
   if (st.k === 'day') {
     c.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { W.day = b.dataset.v; render(); });
@@ -422,38 +527,46 @@ function wireStep(st, c) {
     $('#subjOk').onclick = () => { const v = $('#newSubj').value.trim(); if (!v) return err('Type the subject name first.'); if (!W.subjects.includes(v)) W.subjects.push(v); render(); };
     $('#newSubj').onkeydown = e => { if (e.key === 'Enter') $('#subjOk').click(); };
   }
-  if (st.k === 'module') {
-    c.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { k.module = b.dataset.v; render(); if (k.module === '__new') $('#newMod').focus(); });
-    $('#newMod').oninput = e => { k.newModule = e.target.value; err(''); };
-  }
   if (st.k === 'slot') {
-    c.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { k.slot = b.dataset.v; render(); });
+    const S = subj(st.s);
+    c.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { S.slot = b.dataset.v; render(); });
     const tf = $('#tf'), tt = $('#tt');
-    tf.onchange = () => k.customFrom = tf.value; tt.onchange = () => k.customTo = tt.value;
-    if (k.slot === '__custom') { k.customFrom ||= tf.value; k.customTo ||= tt.value; }
+    tf.onchange = () => S.customFrom = tf.value; tt.onchange = () => S.customTo = tt.value;
+    if (S.slot === '__custom') { S.customFrom ||= tf.value; S.customTo ||= tt.value; }
   }
-  if (st.k === 'topics') { const t = $('#topics'); t.oninput = () => { k.topics = t.value; err(''); }; }
+  if (st.k === 'modules') {
+    const S = subj(st.s);
+    c.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { const v = b.dataset.v; S.modules = S.modules.includes(v) ? S.modules.filter(x => x !== v) : [...S.modules, v]; render(); });
+    $('#addMod').onclick = () => { $('#modBox').classList.remove('hidden'); $('#newMod').focus(); };
+    $('#modOk').onclick = () => { const v = $('#newMod').value.trim(); if (!v) return err('Type the module name first.'); if (!S.modules.includes(v)) S.modules.push(v); render(); };
+    $('#newMod').onkeydown = e => { if (e.key === 'Enter') $('#modOk').click(); };
+  }
+  if (st.k === 'topics') { const M = mod(st.s, st.m), t = $('#topics'); t.oninput = () => { M.topics = t.value; err(''); }; }
   if (st.k === 'material') {
-    c.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { k.matMode = b.dataset.v; render(); const f = k.matMode === 'link' ? $('#matLink') : k.matMode === 'text' ? $('#matText') : null; f && f.focus(); });
-    $('#matLink').oninput = e => { k.matLink = e.target.value; err(''); };
-    $('#matText').oninput = e => { k.matText = e.target.value; err(''); };
+    const M = mod(st.s, st.m);
+    c.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { M.matMode = b.dataset.v; render(); const f = M.matMode === 'link' ? $('#matLink') : M.matMode === 'text' ? $('#matText') : null; f && f.focus(); });
+    $('#matLink').oninput = e => { M.matLink = e.target.value; err(''); };
+    $('#matText').oninput = e => { M.matText = e.target.value; err(''); };
   }
   if (st.k === 'review') {
-    c.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => { W.pos = steps().findIndex(x => x.k === 'module' && x.i === +b.dataset.jump); render(); });
+    c.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => { const [s, m] = b.dataset.jump.split('\u0001'); W.pos = steps().findIndex(x => x.k === 'topics' && x.s === s && x.m === m); render(); window.scrollTo(0, 0); });
     $('#batch').oninput = e => W.batch = e.target.value;
   }
 
   $('#next').onclick = async () => {
     if (st.k === 'subjects' && !W.subjects.length) return err('Tap at least one subject.');
-    if (st.k === 'module' && k.module === '__new' && !k.newModule.trim()) return err('Type the module name.');
-    if (st.k === 'module' && !k.module) return err('Choose a module.');
-    if (st.k === 'slot' && k.slot === '__custom' && !slotOf(k)) return err('Pick a start and end time.');
-    if (st.k === 'topics' && !k.topics.trim()) return err('Write at least one topic.');
-    if (st.k === 'material' && k.matMode === 'link') {
-      const v = k.matLink.trim(); if (!v) return err('Paste the link, or choose another option.');
-      if (!/^https?:\/\//i.test(v)) return err('The link should start with https://');
+    if (st.k === 'slot' && subj(st.s).slot === '__custom' && !slotOf(st.s)) return err('Pick a start and end time.');
+    if (st.k === 'modules') {
+      const typed = $('#newMod').value.trim(), S = subj(st.s);
+      if (typed && !S.modules.includes(typed)) S.modules.push(typed);
+      if (!S.modules.length) return err('Tap at least one module, or add a new one.');
     }
-    if (st.k === 'material' && k.matMode === 'text' && !k.matText.trim()) return err('Type the material name, or choose another option.');
+    if (st.k === 'topics' && !topicsOf(st.s, st.m).length) return err('Write at least one topic.');
+    if (st.k === 'material') {
+      const M = mod(st.s, st.m);
+      if (M.matMode === 'link') { const v = M.matLink.trim(); if (!v) return err('Paste the link, or choose another option.'); if (!/^https?:\/\//i.test(v)) return err('The link should start with https://'); }
+      if (M.matMode === 'text' && !M.matText.trim()) return err('Type the material name, or choose another option.');
+    }
     if (st.k === 'review') return save();
     W.pos++; render(); window.scrollTo(0, 0);
   };
@@ -461,19 +574,20 @@ function wireStep(st, c) {
 
 async function save() {
   const btn = $('#next'); btn.disabled = true; btn.textContent = 'Saving…';
-  const body = { faculty_id: me.id, day: W.day, classes: W.subjects.map(s => { const k = cls(s), m = matOf(s);
-    return { subject: s, module_name: (k.module === '__new' ? k.newModule : k.module).trim(), time_slot: slotOf(k), batch: W.batch.trim(),
-      material_type: m.type, material_value: m.value, topics: k.topics.split('\n').map(x => x.trim()).filter(Boolean) }; }) };
+  const classes = [];
+  W.subjects.forEach(s => subj(s).modules.forEach(m => { const mt = matOf(s, m);
+    classes.push({ subject: s, module_name: m, time_slot: slotOf(s), batch: W.batch.trim(), material_type: mt.type, material_value: mt.value, topics: topicsOf(s, m) }); }));
   try {
-    lastSaved = await api('/api/days', {method:'POST', body: JSON.stringify(body)});
+    lastSaved = await api('/api/days', {method:'POST', body: JSON.stringify({faculty_id: me.id, day: W.day, classes})});
     await loadSug(); go('saved');
   } catch (e) { W.err = e.message; render(); }
 }
 
 function renderSaved(c) {
   const n = lastSaved.reduce((a, e) => a + e.topics.length, 0);
-  c.innerHTML = `<div class="done"><div class="tick">✓</div><h1 class="q">Saved. Thank you!</h1>
-    <p class="hint">${n} topic${n === 1 ? '' : 's'} for ${nice(W.day)}<br>${lastSaved.map(e => esc(e.subject)).join(' · ')}</p></div>
+  c.innerHTML = `<div class="done" style="margin:10px 0 18px"><div class="tick">✓</div><h1 class="q">Saved. Thank you!</h1>
+    <p class="hint" style="margin:0">${n} topic${n === 1 ? '' : 's'} added for ${nice(W.day)}.</p></div>
+    ${dayTree(W.day, dayItems())}
     <div class="foot"><button class="btn primary" id="again">Add another day</button><button class="btn" id="goRep">See my monthly report</button>
       <button class="btn ghost" id="undo">Undo, I made a mistake</button></div>`;
   $('#again').onclick = () => { newWalk(); go('step'); };

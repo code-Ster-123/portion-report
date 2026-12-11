@@ -214,16 +214,27 @@ def chapter_labels(s: Session, faculty_id: int) -> dict:
     """
     entries = s.scalars(select(Entry).where(Entry.faculty_id == faculty_id)
                         .options(selectinload(Entry.topics)).order_by(Entry.day, Entry.id)).all()
-    module_order, counts, labels = {}, {}, {}
+    module_order, counts, last, labels = {}, {}, {}, {}
     for e in entries:
         subj, mod = e.subject.strip().lower(), e.module_name.strip().lower()
+        key = (subj, mod)
         mods = module_order.setdefault(subj, [])
         if mod not in mods:
             mods.append(mod)
         k = mods.index(mod) + 1
         for t in e.topics:
-            counts[(subj, mod)] = counts.get((subj, mod), 0) + 1
-            labels[t.id] = t.chapter.strip() or f"Chapter {k}.{counts[(subj, mod)]}"
+            counts[key] = counts.get(key, 0) + 1
+            label = t.chapter.strip()
+            if not label:
+                label = f"Chapter {k}.{counts[key]}"
+                prev = last.get(key, "")
+                m2 = re.fullmatch(r"(.*?)(\d+)\.(\d+)", prev)
+                m1 = re.fullmatch(r"(.*?)(\d+)", prev)
+                if m2:    # continue "Chapter 2.7" -> "Chapter 2.8"
+                    label = f"{m2.group(1)}{m2.group(2)}.{int(m2.group(3)) + 1}"
+                elif m1:  # continue "Chapter 4" -> "Chapter 5"
+                    label = f"{m1.group(1)}{int(m1.group(2)) + 1}"
+            labels[t.id] = last[key] = label
     return labels
 
 
